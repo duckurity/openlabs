@@ -773,6 +773,10 @@ Submit one flag in the form `duck{...}`, built like this (lowercase letters, dig
 - the month and day as four digits (`mmdd`)
 - the four-digit year
 Join the four parts with `_` and put them inside `duck{` and `}`.
+Verify your answer from the lab directory:
+```bash
+python3 ../../../scripts/check.py .
+```
 ## Techniques
 Practise in this lab:
 - [Open-source intelligence (OSINT)](/technique/osint)
