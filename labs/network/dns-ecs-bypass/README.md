@@ -1,15 +1,34 @@
 # DNS ECS Bypass
 
-An internal DNS service is running on the target. It hosts a protected zone containing a flag. Access is restricted to clients from the internal network.
+## Brief
 
-## Goal
+An internal DNS server answers queries for a protected zone. Its operators
+only want hosts on the internal network to resolve those names, so anyone
+querying from outside gets turned away.
 
-Retrieve the flag from the protected zone.
+The server does not check where a query really comes from. It trusts
+something the client tells it. Work out what that is and read the
+protected zone.
 
 ## Setup
 
-Run the container and interact with the service on `127.0.0.1:5353/udp`.
+Start the lab:
 
-## Brief
+    docker compose up -d --build
 
-لاب عن تجاوز قيود DNS باستخدام EDNS Client Subnet (ECS): السيناريو، الهدف، وإيه اللي المتدرب هيتعلمه.
+The DNS server listens on `127.0.0.1:5353` over UDP. Query it with `dig`:
+
+    dig @127.0.0.1 -p 5353 NAME
+
+Start with `flag.ctf.local`.
+
+## Goal
+
+Get past the access check and follow where the protected name leads.
+The flag has the form `duck{...}`.
+
+Verify your answer from the lab directory:
+
+```bash
+python3 ../../../scripts/check.py .
+```

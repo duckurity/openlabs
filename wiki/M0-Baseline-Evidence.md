@@ -7,7 +7,7 @@ Reviewed on `2026-12-05`. Regenerate with `python3 scripts/baseline_report.py --
 ## Catalog manifest
 
 - Supported: **1**
-- Experimental: **22**
+- Experimental: **23**
 - Invalid status: **0**
 - Uncatalogued directories: **5**
 
@@ -51,6 +51,7 @@ Run the script locally or read CI artifacts; this report does not start containe
 
 ### Experimental labs (not promoted)
 
+- `labs/network/dns-ecs-bypass` (validates)
 - `labs/network/dns-exfil` (validates)
 - `labs/osint/lewis-clark-drop` (validates)
 - `labs/web/aegis-ctf` (validates)
@@ -76,7 +77,7 @@ Run the script locally or read CI artifacts; this report does not start containe
 
 ### Triage follow-ups (from M0-05)
 
-Directories inventoried: **28**. Uncatalogued: **5**.
+Directories inventoried: **29**. Uncatalogued: **5**.
 
 - M0-05 follow-up: rename and catalog Sayed Khashana REST IDOR lab
 - M0-05 follow-up: compose and lab.yml for duckcorp-savegame or approved removal
