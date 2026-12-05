@@ -2,12 +2,12 @@
 
 Auditable M0 completion record for [#72](https://github.com/duckurity/openlabs/issues/72) (M0-09). Use it before enabling branch protection on `main`. Depends on [#71](https://github.com/duckurity/openlabs/issues/71) (**CI required**).
 
-Reviewed on `2026-11-05`. Regenerate with `python3 scripts/baseline_report.py --write-wiki wiki/M0-Baseline-Evidence.md`. Write `--json` when you need the reviewed git commit and full inventory snapshot.
+Reviewed on `2026-11-06`. Regenerate with `python3 scripts/baseline_report.py --write-wiki wiki/M0-Baseline-Evidence.md`. Write `--json` when you need the reviewed git commit and full inventory snapshot.
 
 ## Catalog manifest
 
-- Supported: **2**
-- Experimental: **20**
+- Supported: **1**
+- Experimental: **21**
 - Invalid status: **0**
 - Uncatalogued directories: **5**
 
@@ -52,6 +52,7 @@ Run the script locally or read CI artifacts; this report does not start containe
 
 ### Experimental labs (not promoted)
 
+- `labs/osint/lewis-clark-drop` (validates)
 - `labs/web/aegis-ctf` (validates)
 - `labs/web/cafe-house-rules` (validates)
 - `labs/web/cloudvault` (validates)

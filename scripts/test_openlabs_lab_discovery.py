@@ -86,7 +86,7 @@ def test_list_json_baseline_counts() -> None:
     assert code == 0
     payload = _json(out, label="list.json")
     assert payload["data"]["action"] == "list"
-    assert payload["data"]["counts"] == {"supported": 2, "experimental": 20}
+    assert payload["data"]["counts"] == {"supported": 1, "experimental": 21}
     supported = payload["data"]["supported"]
     assert len(supported) == 2
     by_slug = {item["slug"]: item for item in supported}
@@ -101,8 +101,8 @@ def test_list_human_sections() -> None:
     code, out, err = _run(["lab", "list"])
     assert code == 0
     assert err == ""
-    assert "supported (2):" in out
-    assert "experimental (20):" in out
+    assert "supported (1):" in out
+    assert "experimental (21):" in out
     assert "duck-cross" in out
 
 
