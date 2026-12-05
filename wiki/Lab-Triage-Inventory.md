@@ -14,14 +14,16 @@ python3 scripts/score_lab.py --min 70 --json score-report.json
 
 ## Summary
 
-- Directories inventoried: **27** (issue #68 opened at 24; `duckexchange` added after that count).
-- Catalogued: **22**; uncatalogued: **5**.
+- Directories inventoried: **29** (issue #68 opened at 24; `duckexchange` added after that count).
+- Catalogued: **24**; uncatalogued: **5**.
 - Score gate reference: **70** (recommendations only).
 
 ## Inventory
 
 | Directory | Catalog status | Score | Structural blockers | Score recommendations | Action | Owner | Follow-up issue title |
 |:---|:---:|:---:|:---|:---|:---|:---|:---|
+| `labs/network/dns-ecs-bypass` | experimental | 100 | none | none | maintain | maintainers | none |
+| `labs/network/dns-exfil` | experimental | 100 | none | none | maintain | maintainers | none |
 | `labs/osint/lewis-clark-drop` | experimental | 100 | none | none | maintain | maintainers | none |
 | `labs/web/Sayed_Khashana_REST_API_IDOR_CTF` | uncatalogued | 60 | directory name 'Sayed_Khashana_REST_API_IDOR_CTF' fails NAME_RE | score 60 is below threshold 70; structure: missing lab.yml; docs: README missing ## Brief; docs: README missing ## Setup; docs: README missing ## Goal | keep_uncatalogued | maintainers | M0-05 follow-up: rename and catalog Sayed Khashana REST IDOR lab |
 | `labs/web/aegis-ctf` | experimental | 100 | none | none | maintain | maintainers | none |

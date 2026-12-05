@@ -1,0 +1,68 @@
+---
+title: Dns ecs bypass
+description: A DNS service trusts client-supplied ECS for access control.
+track: network
+difficulty: medium
+port: "8080"
+type: lab
+key: lab-dns-ecs-bypass
+slug: labs/dns-ecs-bypass
+intent: Solve a medium network lab in Docker.
+keywords:
+  primary: Dns ecs bypass network security lab docker
+  secondary:
+    - medium network practice
+    - openlabs dns-ecs-bypass
+verified: true
+score: 100
+score_grade: A
+status: experimental
+linksTo:
+  - technique/ecs-spoofing
+author_name: "Hagr5"
+author_url: "https://github.com/Hagr5"
+author_avatar: "https://github.com/Hagr5.png"
+author_date: "2026-11-04"
+ogImage: /og/labs-dns-ecs-bypass.png
+---
+
+{/* Generated from labs/network/dns-ecs-bypass/lab.yml and README.md. Do not edit by hand. Run scripts/sync_site_content.py. */}
+
+## Brief
+
+An internal DNS server answers queries for a protected zone. Its operators
+only want hosts on the internal network to resolve those names, so anyone
+querying from outside gets turned away.
+
+The server does not check where a query really comes from. It trusts
+something the client tells it. Work out what that is and read the
+protected zone.
+
+## Setup
+
+Start the lab:
+
+    docker compose up -d --build
+
+The DNS server listens on `127.0.0.1:5353` over UDP. Query it with `dig`:
+
+    dig @127.0.0.1 -p 5353 NAME
+
+Start with `flag.ctf.local`.
+
+## Goal
+
+Get past the access check and follow where the protected name leads.
+The flag has the form `duck{...}`.
+
+Verify your answer from the lab directory:
+
+```bash
+python3 ../../../scripts/check.py .
+```
+## Techniques
+
+Practise in this lab:
+
+- [EDNS Client Subnet (ECS) spoofing](/technique/ecs-spoofing)
+

@@ -1,5 +1,5 @@
 {
-  "catalogued_count": 22,
+  "catalogued_count": 24,
   "experimental": [
     {
       "description": "Chained API trust vulnerabilities across REST, GraphQL, and gRPC.",
@@ -24,6 +24,22 @@
       "path": "labs/web/cloudvault",
       "status": "experimental",
       "track": "web"
+    },
+    {
+      "description": "A DNS service trusts client-supplied ECS for access control.",
+      "difficulty": "medium",
+      "name": "dns-ecs-bypass",
+      "path": "labs/network/dns-ecs-bypass",
+      "status": "experimental",
+      "track": "network"
+    },
+    {
+      "description": "Analyze a PCAP to find data exfiltrated over DNS queries.",
+      "difficulty": "easy",
+      "name": "dns-exfil",
+      "path": "labs/network/dns-exfil",
+      "status": "experimental",
+      "track": "network"
     },
     {
       "description": "An internal project workspace for staff and interns.",
@@ -170,10 +186,10 @@
       "track": "web"
     }
   ],
-  "experimental_count": 21,
+  "experimental_count": 23,
   "generator": "scripts/sync_catalog_public.py",
   "maintainer": {
-    "directory_count": 27,
+    "directory_count": 29,
     "uncatalogued_count": 5,
     "uncatalogued_paths": [
       "labs/web/Sayed_Khashana_REST_API_IDOR_CTF",
