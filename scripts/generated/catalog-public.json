@@ -98,6 +98,14 @@
       "track": "web"
     },
     {
+      "description": "Identify a trail monument from a photo, then combine its map location with a date from a reference page.",
+      "difficulty": "medium",
+      "name": "lewis-clark-drop",
+      "path": "labs/osint/lewis-clark-drop",
+      "status": "experimental",
+      "track": "osint"
+    },
+    {
       "description": "Nexora is a deliberately vulnerable B2B SaaS CTF that simulates a realistic Blind SSRF attack using GraphQL, OAST, internal reconnaissance, and DNS rebinding to bypass hostname validation and reach internal infrastructure.",
       "difficulty": "medium",
       "name": "nexora-platform",
