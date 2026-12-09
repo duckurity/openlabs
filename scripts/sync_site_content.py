@@ -424,7 +424,7 @@ def render_mdx(
         links = "\n".join(
             f"- [{name}](/technique/{slug})" for slug, name in techniques
         )
-        techniques_block = f"\n## Techniques\n\nPractise in this lab:\n\n{links}\n"
+        techniques_block = f"\n## Techniques\n\nPractise in this lab:\n\n{links}"
     return f"""---
 title: {title}
 description: {meta["description"]}
