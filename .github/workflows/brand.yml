@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: brand
@@ -52,8 +53,10 @@ jobs:
       - name: Refresh public catalog listings
         run: python3 scripts/sync_catalog_public.py --write
 
-      - name: Commit refreshed assets
+      - name: Commit refreshed assets and open a pull request
         id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -61,10 +64,25 @@ jobs:
             echo "changes=none" >> "$GITHUB_OUTPUT"
             echo "no changes to commit"
           else
+            branch="brand/refresh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
             git add -A
             git commit -m "chore: refresh brand assets"
-            git push
-            echo "changes=committed" >> "$GITHUB_OUTPUT"
+            git switch -c "$branch"
+            git push --set-upstream origin "HEAD:$branch"
+
+            if pr_url=$(gh pr view "$branch" --repo "$GITHUB_REPOSITORY" --json url --jq '.url' 2>/dev/null); then
+              echo "changes=committed" >> "$GITHUB_OUTPUT"
+              echo "pull request already exists: $pr_url"
+            else
+              pr_url=$(gh pr create \
+                --repo "$GITHUB_REPOSITORY" \
+                --base main \
+                --head "$branch" \
+                --title "chore: refresh brand assets" \
+                --body "Automated refresh of generated badges, catalog listings, and asset version parameters.")
+              echo "changes=committed" >> "$GITHUB_OUTPUT"
+              echo "pull request created: $pr_url"
+            fi
           fi
 
       - name: Sync wiki
