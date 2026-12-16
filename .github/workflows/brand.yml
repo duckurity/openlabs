@@ -63,6 +63,15 @@ jobs:
           if git diff --quiet; then
             echo "changes=none" >> "$GITHUB_OUTPUT"
             echo "no changes to commit"
+            exit 0
+          fi
+          branch="chore/brand-refresh-auto"
+          git checkout -B "$branch"
+          git add -A
+          git commit -m "chore: refresh brand assets"
+          git push --force origin "$branch"
+          if gh pr view "$branch" --json number --jq .number >/dev/null 2>&1; then
+            echo "PR already open for $branch; updated with latest refresh"
           else
             branch="brand/refresh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
             git add -A
@@ -84,6 +93,7 @@ jobs:
               echo "pull request created: $pr_url"
             fi
           fi
+          echo "changes=committed" >> "$GITHUB_OUTPUT"
 
       - name: Sync wiki
         if: always()
