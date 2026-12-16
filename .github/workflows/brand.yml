@@ -70,28 +70,16 @@ jobs:
           git add -A
           git commit -m "chore: refresh brand assets"
           git push --force origin "$branch"
-          if gh pr view "$branch" --json number --jq .number >/dev/null 2>&1; then
-            echo "PR already open for $branch; updated with latest refresh"
+          if pr_url=$(gh pr view "$branch" --repo "$GITHUB_REPOSITORY" --json url --jq '.url' 2>/dev/null); then
+            echo "pull request already open for $branch: $pr_url"
           else
-            branch="brand/refresh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-            git add -A
-            git commit -m "chore: refresh brand assets"
-            git switch -c "$branch"
-            git push --set-upstream origin "HEAD:$branch"
-
-            if pr_url=$(gh pr view "$branch" --repo "$GITHUB_REPOSITORY" --json url --jq '.url' 2>/dev/null); then
-              echo "changes=committed" >> "$GITHUB_OUTPUT"
-              echo "pull request already exists: $pr_url"
-            else
-              pr_url=$(gh pr create \
-                --repo "$GITHUB_REPOSITORY" \
-                --base main \
-                --head "$branch" \
-                --title "chore: refresh brand assets" \
-                --body "Automated refresh of generated badges, catalog listings, and asset version parameters.")
-              echo "changes=committed" >> "$GITHUB_OUTPUT"
-              echo "pull request created: $pr_url"
-            fi
+            pr_url=$(gh pr create \
+              --repo "$GITHUB_REPOSITORY" \
+              --base main \
+              --head "$branch" \
+              --title "chore: refresh brand assets" \
+              --body "Automated refresh of generated badges, catalog listings, and asset version parameters from commit ${GITHUB_SHA}.")
+            echo "pull request created: $pr_url"
           fi
           echo "changes=committed" >> "$GITHUB_OUTPUT"
 
