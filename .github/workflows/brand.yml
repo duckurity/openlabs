@@ -33,6 +33,7 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: true
+          token: ${{ secrets.BRAND_PR_TOKEN || github.token }}
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -56,14 +57,23 @@ jobs:
       - name: Commit refreshed assets and open a pull request
         id: commit
         env:
-          GH_TOKEN: ${{ github.token }}
+          BRAND_PR_TOKEN: ${{ secrets.BRAND_PR_TOKEN }}
+          GH_TOKEN: ${{ secrets.BRAND_PR_TOKEN }}
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           if git diff --quiet; then
             echo "changes=none" >> "$GITHUB_OUTPUT"
             echo "no changes to commit"
             exit 0
+          fi
+          if [ -z "${BRAND_PR_TOKEN}" ]; then
+            echo "BRAND_PR_TOKEN is not set."
+            echo "This organization blocks GitHub Actions from creating pull requests."
+            echo "Add a fine-grained PAT as the BRAND_PR_TOKEN repository secret."
+            echo "Grant Contents: Read and write and Pull requests: Read and write on duckurity/openlabs."
+            exit 1
           fi
           branch="chore/brand-refresh-auto"
           git checkout -B "$branch"
