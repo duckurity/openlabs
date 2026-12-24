@@ -114,7 +114,7 @@
       "track": "osint"
     },
     {
-      "description": "An Android wallet app that mints its flag only after a player defeats two independent, in-process gates \u2014 a Frida-detection layer that resists direct hooking due to ART inlining, and a hidden, non-exported Activity reachable only from inside the running process.",
+      "description": "Android wallet app; approve a transfer above its limit by defeating a Frida-detection gate and a hidden, non-exported Activity.",
       "difficulty": "hard",
       "name": "nexawallet",
       "path": "labs/binary/nexawallet",

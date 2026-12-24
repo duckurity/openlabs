@@ -19,12 +19,11 @@ version: "3.9"
 services:
   nexawallet-dist:
     image: python:3.12-alpine@sha256:1b668429b3511ab407d8e00648891631b0b1a4d7e15e3ca70f38ab5b91ad4ab4
-    container_name: nexawallet-dist
     working_dir: /dist
     volumes:
       - ./bin/NexaWallet-debug.apk:/dist/NexaWallet-debug.apk:ro
       - ./docs/player-briefing.mdx:/dist/player-briefing.mdx:ro
     ports:
-      - "8090:8090"
+      - "127.0.0.1:8090:8090"
     command: ["python3", "-m", "http.server", "8090"]
-    restart: unless-stopped
+    restart: "no"
