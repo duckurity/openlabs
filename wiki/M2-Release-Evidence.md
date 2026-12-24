@@ -11,14 +11,14 @@ Reviewed on `2026-11-04`. Regenerate with `python3 scripts/m2_release_report.py 
 | CLI version | `0.2.0` |
 | Command envelope | `openlabs.command.v1` |
 | Lab contract | `1` |
-| Reviewed commit | `a9594b54a825` |
+| Reviewed commit | `38ceaf01104b` |
 | Release evidence commit | `d6ebe8116452` |
 
 ## Supported manifest
 
 - Supported: **1**
-- Experimental: **21**
-- Catalogued: **22**
+- Experimental: **24**
+- Catalogued: **25**
 
 | Path | Name | Reference |
 |:---|:---|:---|
