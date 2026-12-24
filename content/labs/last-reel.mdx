@@ -32,7 +32,7 @@ A fictional film-restoration archive has published its public catalogue. The arc
 
 ## Brief
 
-Last Reel is an **easy Web** lab. The public search page accepts film titles. Your goal is to retrieve the runtime flag from the restricted release-clearance record for the unreleased restoration.
+Last Reel is an easy web lab. The public search page accepts film titles. Your goal is to retrieve the runtime flag from the restricted release-clearance record for the unreleased restoration.
 
 The scenario, films, people, and records are fictional. Use only the supplied local lab instance.
 
@@ -45,11 +45,11 @@ Prerequisites:
 - A browser or an HTTP client, and an available local port `8080`.
 - The first build requires internet access to download the pinned base image and Python packages. The running lab needs no external service.
 
-Run the commands from this lab directory. Substitute `python3` for `python` if needed.
+Run the commands from this lab directory. On Windows, use `python` if `python3` is not available.
 
 ```text
 docker compose up -d --build --wait
-python scripts/sync_flag_hash.py
+python3 scripts/sync_flag_hash.py
 ```
 
 Open `http://127.0.0.1:8080`.
@@ -59,7 +59,7 @@ The only published host port is `127.0.0.1:8080`. The application and its SQLite
 To reset the instance and refresh the checker digest:
 
 ```text
-python reset.py
+python3 reset.py
 ```
 
 The reset creates a new runtime flag. Any flag captured before reset will no longer be valid.
@@ -69,7 +69,7 @@ The reset creates a new runtime flag. Any flag captured before reset will no lon
 Find the current final flag in the form `duck{...}` through the local web interface or an HTTP client. Check it from this directory:
 
 ```text
-python ../../../scripts/check.py .
+python3 ../../../scripts/check.py .
 ```
 
 The checker stores and compares only the SHA-256 digest in `lab.yml`.
