@@ -1,0 +1,22 @@
+# Validation report: The Lewis and Clark Trail Drop
+
+## Reference data
+
+- Reference OSM node: `5418672039` (verified on `www.openstreetmap.org`).
+- The person's Wikipedia page is found through `app/field-note.txt`.
+
+## Solve path
+
+1. Identify the monument from `app/monument.png`.
+2. Open the reference OSM node and read its coordinates.
+3. Follow the field note to the Wikipedia page and read the birth date.
+4. Build the flag from the coordinates and the date.
+
+## Flag derivation
+
+The submitted value is a single `duck{...}` string matching `^duck\{[a-z0-9_]{16,40}\}$`. Only its SHA-256 hash is stored in `lab.yml`. Parts, joined with `_`: direction and latitude (3 decimals), direction and longitude (3 decimals, no minus sign), `mmdd`, year.
+
+## Evidence
+
+- `python3 scripts/validate.py`, `score_lab.py --min 70` and the PDF strict build pass.
+- Hash check: `printf '%s' '<flag>' | sha256sum` matches `flag_hash`. The plaintext flag is not stored in the repository.
