@@ -122,6 +122,13 @@ badges by hand; edit `scripts/make_badges.py` and regenerate. Never hand-edit
 `?v=` values; run `sync_wiki.py bump`. Never hand-edit the sheet's layout;
 edit `scripts/make_lab_pdf.py` or `templates/labsheet.cls`.
 
+The brand workflow opens `chore/brand-refresh-auto` when generated
+assets drift. This organization blocks GitHub Actions from creating
+pull requests, so that step reads the `BRAND_PR_TOKEN` repository
+secret. Use a fine-grained PAT with `Contents: Read and write` and
+`Pull requests: Read and write` on `Duckurity/openlabs`. When assets
+drift and the secret is missing, the brand job fails.
+
 The `Sync wiki` step reads the `WIKI_PUSH_TOKEN` repository secret. A
 fine-grained PAT with `Contents: Read and write` on
 `Duckurity/openlabs.wiki` works; `GITHUB_TOKEN` is scoped to the main
