@@ -13,7 +13,7 @@
   <a href="LICENSE-CONTENT"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/badges/content-license-dark.svg?v=b83304a6"><img src=".github/assets/badges/content-license-light.svg?v=b42ada1f" alt="content: CC-BY-4.0" height="20"></picture></a>
   <!-- catalog-public:badges-start -->
   <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/badges/labs-supported-dark.svg?v=5fbde818"><img src=".github/assets/badges/labs-supported-light.svg?v=154daa66" alt="labs: 1 supported" height="20"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/badges/labs-experimental-dark.svg?v=e409cfea"><img src=".github/assets/badges/labs-experimental-light.svg?v=0dae7694" alt="labs: 21 experimental" height="20"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/badges/labs-experimental-dark.svg?v=aefc355f"><img src=".github/assets/badges/labs-experimental-light.svg?v=ff5d225a" alt="labs: 24 experimental" height="20"></picture>
 <!-- catalog-public:badges-end -->
   <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/badges/docker-dark.svg?v=2b6c885f"><img src=".github/assets/badges/docker-light.svg?v=d7abbc30" alt="docker: compose v2" height="20"></picture>
   <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/badges/checker-dark.svg?v=cff908fc"><img src=".github/assets/badges/checker-light.svg?v=6052eb0b" alt="checker: python3" height="20"></picture>
@@ -109,11 +109,11 @@ not how long it takes.
 ## Labs <span id="labs-catalog"></span>
 
 <!-- catalog-public:start -->
-<sub>1 supported · 21 experimental</sub>
+<sub>1 supported · 24 experimental</sub>
 
 <div align="center">
 
-**Supported** labs have documented L0–L6 evidence on file. **21 experimental** labs are runnable but not promoted. Experimental entries are not guaranteed supported.
+**Supported** labs have documented L0–L6 evidence on file. **24 experimental** labs are runnable but not promoted. Experimental entries are not guaranteed supported.
 
 | Lab | Track | Difficulty | Description |
 |:---:|:---:|:---:|:---|
@@ -126,6 +126,8 @@ not how long it takes.
 | [`aegis-ctf`](labs/web/aegis-ctf) | `experimental` | `web` | <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/badges/chip-hard-dark.svg?v=1c4a365b"><img src=".github/assets/badges/chip-hard-light.svg?v=bcda98cd" alt="HARD" height="18"></picture> | Chained API trust vulnerabilities across REST, GraphQL, and gRPC. |
 | [`cafe-house-rules`](labs/web/cafe-house-rules) | `experimental` | `web` | <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/badges/chip-medium-dark.svg?v=f8ea61c4"><img src=".github/assets/badges/chip-medium-light.svg?v=60518fcc" alt="MEDIUM" height="18"></picture> | A cafe rules site with a report bot and a guarded back-room route. |
 | [`cloudvault`](labs/web/cloudvault) | `experimental` | `web` | <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/badges/chip-hard-dark.svg?v=1c4a365b"><img src=".github/assets/badges/chip-hard-light.svg?v=bcda98cd" alt="HARD" height="18"></picture> | A GraphQL document-ingestion API whose SSRF chain reaches a privileged internal vault. |
+| [`dns-ecs-bypass`](labs/network/dns-ecs-bypass) | `experimental` | `network` | <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/badges/chip-medium-dark.svg?v=f8ea61c4"><img src=".github/assets/badges/chip-medium-light.svg?v=60518fcc" alt="MEDIUM" height="18"></picture> | A DNS service trusts client-supplied ECS for access control. |
+| [`dns-exfil`](labs/network/dns-exfil) | `experimental` | `network` | <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/badges/chip-easy-dark.svg?v=78286c0b"><img src=".github/assets/badges/chip-easy-light.svg?v=cb5cf439" alt="EASY" height="18"></picture> | Analyze a PCAP to find data exfiltrated over DNS queries. |
 | [`duck-nest`](labs/web/duck-nest) | `experimental` | `web` | <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/badges/chip-medium-dark.svg?v=f8ea61c4"><img src=".github/assets/badges/chip-medium-light.svg?v=60518fcc" alt="MEDIUM" height="18"></picture> | An internal project workspace for staff and interns. |
 | [`duckexchange`](labs/web/duckexchange) | `experimental` | `web` | <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/badges/chip-medium-dark.svg?v=f8ea61c4"><img src=".github/assets/badges/chip-medium-light.svg?v=60518fcc" alt="MEDIUM" height="18"></picture> | A tenant document API with a gRPC transcoding authorization bypass. |
 | [`duckrpc-archive`](labs/web/duckrpc-archive) | `experimental` | `web` | <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/badges/chip-medium-dark.svg?v=f8ea61c4"><img src=".github/assets/badges/chip-medium-light.svg?v=60518fcc" alt="MEDIUM" height="18"></picture> | A gRPC document archive with authentication and a SQL injection vulnerability. |
@@ -134,6 +136,7 @@ not how long it takes.
 | [`fieldops-360`](labs/web/fieldops-360) | `experimental` | `web` | <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/badges/chip-medium-dark.svg?v=f8ea61c4"><img src=".github/assets/badges/chip-medium-light.svg?v=60518fcc" alt="MEDIUM" height="18"></picture> | A tenant portal with email open tracking and an admin export surface. |
 | [`firmdrama`](labs/web/firmdrama) | `experimental` | `web` | <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/badges/chip-hard-dark.svg?v=1c4a365b"><img src=".github/assets/badges/chip-hard-light.svg?v=bcda98cd" alt="HARD" height="18"></picture> | A law firm's meeting-room portal with chained API authorization flaws and a vulnerable legacy template renderer. |
 | [`invoiceportal`](labs/web/invoiceportal) | `experimental` | `web` | <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/badges/chip-medium-dark.svg?v=f8ea61c4"><img src=".github/assets/badges/chip-medium-light.svg?v=60518fcc" alt="MEDIUM" height="18"></picture> | InvoicePortal is a SaaS platform for managing company invoices. |
+| [`lewis-clark-drop`](labs/osint/lewis-clark-drop) | `experimental` | `osint` | <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/badges/chip-medium-dark.svg?v=f8ea61c4"><img src=".github/assets/badges/chip-medium-light.svg?v=60518fcc" alt="MEDIUM" height="18"></picture> | Identify a trail monument from a photo, then combine its map location with a date from a reference page. |
 | [`nexora-platform`](labs/web/nexora-platform) | `experimental` | `web` | <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/badges/chip-medium-dark.svg?v=f8ea61c4"><img src=".github/assets/badges/chip-medium-light.svg?v=60518fcc" alt="MEDIUM" height="18"></picture> | Nexora is a deliberately vulnerable B2B SaaS CTF that simulates a realistic Blind SSRF attack using GraphQL, OAST, internal reconnaissance, and DNS rebinding to bypass hostname validation and reach internal infrastructure. |
 | [`shopvault`](labs/web/shopvault) | `experimental` | `web` | <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/badges/chip-hard-dark.svg?v=1c4a365b"><img src=".github/assets/badges/chip-hard-light.svg?v=bcda98cd" alt="HARD" height="18"></picture> | An e-commerce REST API whose authentication, lockout, and JWT signing weaknesses chain into manager-level access. |
 | [`shopx-dep-confusion`](labs/web/shopx-dep-confusion) | `experimental` | `web` | <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/badges/chip-hard-dark.svg?v=1c4a365b"><img src=".github/assets/badges/chip-hard-light.svg?v=bcda98cd" alt="HARD" height="18"></picture> | an npm scope mapping gap sends an internal package name to the wrong registry |
