@@ -1,0 +1,9 @@
+contract_version: 1
+name: nexawallet
+track: binary
+difficulty: hard
+description: Android wallet app; approve a transfer above its limit by defeating a Frida-detection gate and a hidden, non-exported Activity.
+flag_hash: 17166ae75476ab1231632df6a4e7d3648d7f2d9453839e885f576eebc4dfd4eb
+status: experimental
+techniques: [frida-framework-level-hooking-past-art-inlining, non-exported-activity-is-not-an-access-boundary, in-process-activity-launch-with-frida, client-side-authorization-decisions]
+port: 8090

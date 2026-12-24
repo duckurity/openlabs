@@ -1,0 +1,65 @@
+---
+title: Nexawallet
+description: Android wallet app; approve a transfer above its limit by defeating a Frida-detection gate and a hidden, non-exported Activity.
+track: binary
+difficulty: hard
+port: "8080"
+type: lab
+key: lab-nexawallet
+slug: labs/nexawallet
+intent: Solve a hard binary lab in Docker.
+keywords:
+  primary: Nexawallet binary security lab docker
+  secondary:
+    - hard binary practice
+    - openlabs nexawallet
+verified: true
+score: 100
+score_grade: A
+status: experimental
+linksTo:
+  - technique/frida-framework-level-hooking-past-art-inlining
+  - technique/non-exported-activity-is-not-an-access-boundary
+  - technique/in-process-activity-launch-with-frida
+  - technique/client-side-authorization-decisions
+author_name: "YousefElSayed19"
+author_url: "https://github.com/YousefElSayed19"
+author_avatar: "https://github.com/YousefElSayed19.png"
+author_date: "2026-10-21"
+ogImage: /og/labs-nexawallet.png
+---
+
+{/* Generated from labs/binary/nexawallet/lab.yml and README.md. Do not edit by hand. Run scripts/sync_site_content.py. */}
+
+`hard` · `binary`
+
+## Brief
+
+NexaWallet is a small digital wallet app. Registered users can transfer money up to a fixed limit; try to send more and the app declines it. The app actively watches for tampering and analysis, so a plain decompile-and-edit approach will not get you far on its own.
+
+## Setup
+
+```bash
+adb install bin/NexaWallet-debug.apk
+```
+
+Requires an Android emulator or device, `adb`, and a Frida stack (tested versions and setup in `docs/operations.mdx`). This is a BYOD artifact lab; `docker-compose.yml` only serves the APK and the player briefing for convenience and is never required to solve it.
+
+## Goal
+
+Get the app to approve and confirm a transfer above its limit using dynamic instrumentation, then recover the minted flag.
+
+Check a solve from the lab directory:
+
+```bash
+python3 check.py "duck{...}"
+```
+## Techniques
+
+Practise in this lab:
+
+- [Framework-level Frida hooking past ART inlining](/technique/frida-framework-level-hooking-past-art-inlining)
+- [A non-exported Activity is not an access boundary](/technique/non-exported-activity-is-not-an-access-boundary)
+- [Launching an Activity in-process with Frida](/technique/in-process-activity-launch-with-frida)
+- [Client-side authorization decisions](/technique/client-side-authorization-decisions)
+

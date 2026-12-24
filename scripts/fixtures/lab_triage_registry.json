@@ -3,6 +3,12 @@
   "reviewed_on": "2026-09-26",
   "parent_issue": 68,
   "labs": {
+    "labs/binary/nexawallet": {
+      "action": "catalog_experimental_review",
+      "owner": "maintainers",
+      "blocker": "",
+      "follow_up_title": "M0-05 follow-up: L0-L6 review for nexawallet promotion"
+    },
     "labs/network/dns-ecs-bypass": {
       "action": "maintain",
       "owner": "maintainers",

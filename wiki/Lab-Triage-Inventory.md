@@ -14,14 +14,15 @@ python3 scripts/score_lab.py --min 70 --json score-report.json
 
 ## Summary
 
-- Directories inventoried: **29** (issue #68 opened at 24; `duckexchange` added after that count).
-- Catalogued: **24**; uncatalogued: **5**.
+- Directories inventoried: **30** (issue #68 opened at 24; `duckexchange` added after that count).
+- Catalogued: **25**; uncatalogued: **5**.
 - Score gate reference: **70** (recommendations only).
 
 ## Inventory
 
 | Directory | Catalog status | Score | Structural blockers | Score recommendations | Action | Owner | Follow-up issue title |
 |:---|:---:|:---:|:---|:---|:---|:---|:---|
+| `labs/binary/nexawallet` | experimental | 100 | none | none | catalog_experimental_review | maintainers | M0-05 follow-up: L0-L6 review for nexawallet promotion |
 | `labs/network/dns-ecs-bypass` | experimental | 100 | none | none | maintain | maintainers | none |
 | `labs/network/dns-exfil` | experimental | 100 | none | none | maintain | maintainers | none |
 | `labs/osint/lewis-clark-drop` | experimental | 100 | none | none | maintain | maintainers | none |
@@ -56,6 +57,7 @@ python3 scripts/score_lab.py --min 70 --json score-report.json
 
 Open one GitHub issue per title below. Link the issue back to #68. Do not batch unrelated labs in one remediation pull request.
 
+- M0-05 follow-up: L0-L6 review for nexawallet promotion
 - M0-05 follow-up: rename and catalog Sayed Khashana REST IDOR lab
 - M0-05 follow-up: compose and lab.yml for duckcorp-savegame or approved removal
 - M0-05 follow-up: catalog duckdesk as experimental

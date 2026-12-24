@@ -1,5 +1,5 @@
 {
-  "catalogued_count": 24,
+  "catalogued_count": 25,
   "experimental": [
     {
       "description": "Chained API trust vulnerabilities across REST, GraphQL, and gRPC.",
@@ -114,6 +114,14 @@
       "track": "osint"
     },
     {
+      "description": "Android wallet app; approve a transfer above its limit by defeating a Frida-detection gate and a hidden, non-exported Activity.",
+      "difficulty": "hard",
+      "name": "nexawallet",
+      "path": "labs/binary/nexawallet",
+      "status": "experimental",
+      "track": "binary"
+    },
+    {
       "description": "Nexora is a deliberately vulnerable B2B SaaS CTF that simulates a realistic Blind SSRF attack using GraphQL, OAST, internal reconnaissance, and DNS rebinding to bypass hostname validation and reach internal infrastructure.",
       "difficulty": "medium",
       "name": "nexora-platform",
@@ -186,10 +194,10 @@
       "track": "web"
     }
   ],
-  "experimental_count": 23,
+  "experimental_count": 24,
   "generator": "scripts/sync_catalog_public.py",
   "maintainer": {
-    "directory_count": 29,
+    "directory_count": 30,
     "uncatalogued_count": 5,
     "uncatalogued_paths": [
       "labs/web/Sayed_Khashana_REST_API_IDOR_CTF",
