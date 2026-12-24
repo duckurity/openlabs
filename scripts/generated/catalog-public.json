@@ -1,5 +1,5 @@
 {
-  "catalogued_count": 22,
+  "catalogued_count": 25,
   "experimental": [
     {
       "description": "Chained API trust vulnerabilities across REST, GraphQL, and gRPC.",
@@ -24,6 +24,22 @@
       "path": "labs/web/cloudvault",
       "status": "experimental",
       "track": "web"
+    },
+    {
+      "description": "A DNS service trusts client-supplied ECS for access control.",
+      "difficulty": "medium",
+      "name": "dns-ecs-bypass",
+      "path": "labs/network/dns-ecs-bypass",
+      "status": "experimental",
+      "track": "network"
+    },
+    {
+      "description": "Analyze a PCAP to find data exfiltrated over DNS queries.",
+      "difficulty": "easy",
+      "name": "dns-exfil",
+      "path": "labs/network/dns-exfil",
+      "status": "experimental",
+      "track": "network"
     },
     {
       "description": "An internal project workspace for staff and interns.",
@@ -98,6 +114,14 @@
       "track": "web"
     },
     {
+      "description": "Identify a trail monument from a photo, then combine its map location with a date from a reference page.",
+      "difficulty": "medium",
+      "name": "lewis-clark-drop",
+      "path": "labs/osint/lewis-clark-drop",
+      "status": "experimental",
+      "track": "osint"
+    },
+    {
       "description": "Nexora is a deliberately vulnerable B2B SaaS CTF that simulates a realistic Blind SSRF attack using GraphQL, OAST, internal reconnaissance, and DNS rebinding to bypass hostname validation and reach internal infrastructure.",
       "difficulty": "medium",
       "name": "nexora-platform",
@@ -170,10 +194,10 @@
       "track": "web"
     }
   ],
-  "experimental_count": 21,
+  "experimental_count": 24,
   "generator": "scripts/sync_catalog_public.py",
   "maintainer": {
-    "directory_count": 27,
+    "directory_count": 30,
     "uncatalogued_count": 5,
     "uncatalogued_paths": [
       "labs/web/Sayed_Khashana_REST_API_IDOR_CTF",

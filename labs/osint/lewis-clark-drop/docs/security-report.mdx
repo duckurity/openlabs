@@ -1,0 +1,19 @@
+# Security report: The Lewis and Clark Trail Drop
+
+## Online exception
+
+Approved on issue #171. Only the player's browser needs outbound access. The lab container is distribution-only (unprivileged nginx on `127.0.0.1:8089`) and makes no outbound requests.
+
+## Allowed hosts
+
+- `www.openstreetmap.org`
+- `nominatim.openstreetmap.org`
+- `en.wikipedia.org`
+
+No search engines and no other hosts. A stage that needs another host requires maintainer approval.
+
+## Hardening
+
+- Image pinned to a full version tag, non-root user, bound to `127.0.0.1` only.
+- Photo is a PNG with no GPS or camera metadata.
+- No plaintext flag, coordinates or date anywhere in the repository.

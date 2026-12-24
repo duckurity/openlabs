@@ -11,14 +11,14 @@ Reviewed on `2026-11-04`. Regenerate with `python3 scripts/m2_release_report.py 
 | CLI version | `0.2.0` |
 | Command envelope | `openlabs.command.v1` |
 | Lab contract | `1` |
-| Reviewed commit | `8433bed883c1` |
+| Reviewed commit | `f78cdaec5461` |
 | Release evidence commit | `d6ebe8116452` |
 
 ## Supported manifest
 
 - Supported: **1**
-- Experimental: **21**
-- Catalogued: **22**
+- Experimental: **24**
+- Catalogued: **25**
 
 | Path | Name | Reference |
 |:---|:---|:---|
@@ -76,7 +76,7 @@ Tier 1 CLI lifecycle command order:
 ## Known limitations
 
 - Only duck-cross has a Tier 1 lifecycle guarantee
-- 21 experimental labs lack full lifecycle support
+- 24 experimental labs lack full lifecycle support
 - Tier 2 and Tier 3 hosts lack hosted runner lifecycle evidence at release
 - Eight experimental labs declare container_name and block lifecycle mutation
 - Legacy prove_reference_lab.py runs beside CLI Tier 1 evidence until prove removal
