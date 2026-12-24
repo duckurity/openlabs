@@ -186,7 +186,7 @@
       "track": "web"
     },
     {
-      "description": "Six-stage SaaS exploit chain from client-side secret leak to SSRF-driven RCE via an unauthenticated Hangfire dashboard (CVE-2021-41238).",
+      "description": "Six-stage SaaS exploit chain from a client-side secret leak to SSRF-driven RCE via an unauthenticated Hangfire dashboard.",
       "difficulty": "hard",
       "name": "vaultcorp",
       "path": "labs/web/vaultcorp",
