@@ -1,0 +1,9 @@
+contract_version: 1
+name: vaultcorp
+track: web
+difficulty: hard
+description: Six-stage SaaS exploit chain from a client-side secret leak to SSRF-driven RCE via an unauthenticated Hangfire dashboard.
+flag_hash: f95a1894ac5384d0677fb251eeb64096aaa25e840cc72477e12de49b15d340cd
+status: experimental
+techniques: [ssrf]
+port: 5000

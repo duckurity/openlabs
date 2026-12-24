@@ -1,0 +1,59 @@
+---
+title: Vaultcorp
+description: Six-stage SaaS exploit chain from a client-side secret leak to SSRF-driven RCE via an unauthenticated Hangfire dashboard.
+track: web
+difficulty: hard
+port: "8080"
+type: lab
+key: lab-vaultcorp
+slug: labs/vaultcorp
+intent: Solve a hard web lab in Docker.
+keywords:
+  primary: Vaultcorp web security lab docker
+  secondary:
+    - hard web practice
+    - openlabs vaultcorp
+verified: true
+score: 100
+score_grade: A
+status: experimental
+linksTo:
+  - technique/ssrf
+author_name: "YousefElSayed19"
+author_url: "https://github.com/YousefElSayed19"
+author_avatar: "https://github.com/YousefElSayed19.png"
+author_date: "2026-10-21"
+ogImage: /og/labs-vaultcorp.png
+---
+
+{/* Generated from labs/web/vaultcorp/lab.yml and README.md. Do not edit by hand. Run scripts/sync_site_content.py. */}
+
+`hard` · `web`
+
+## Brief
+
+VaultCorp is a cloud backup SaaS used by small businesses to store and manage their data. The company just opened free public registration. An internal red team flagged it for review. Register an account and assess it.
+
+## Setup
+
+```bash
+docker compose up --build
+```
+
+Open `http://127.0.0.1:5000`.
+
+## Goal
+
+Chain the vulnerabilities to reach remote code execution and read the flag. You may register an account; do not attack the infrastructure itself (no DoS, no container escape).
+
+Check a solve from the repository root:
+
+```bash
+python3 scripts/check.py labs/web/vaultcorp
+```
+## Techniques
+
+Practise in this lab:
+
+- [Server-side request forgery (SSRF)](/technique/ssrf)
+

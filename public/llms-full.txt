@@ -161,7 +161,7 @@ Start with an `easy` lab. Read [how to play](/play) when you need the loop.
 
 Source: https://openlabs.duckurity.com/labs
 
-The public catalog lists **1 supported** and **23 experimental** labs with valid `lab.yml` metadata. Experimental labs are runnable but not promoted. 5 uncatalogued directories are maintainer-only and excluded from these totals.
+The public catalog lists **1 supported** and **24 experimental** labs with valid `lab.yml` metadata. Experimental labs are runnable but not promoted. 5 uncatalogued directories are maintainer-only and excluded from these totals.
 Open a brief. Run the service. Find the flag.
 Start with an `easy` lab. Read [how to play](/play) when you need the loop. Read the [rules](/rules) before you publish.
 
@@ -1163,6 +1163,28 @@ This restores the database and seeded data.
 ## Techniques
 Practise in this lab:
 - [Broken object-level authorization (IDOR)](/technique/idor)
+
+## Vaultcorp
+
+Source: https://openlabs.duckurity.com/labs/vaultcorp
+
+`hard` · `web`
+## Brief
+VaultCorp is a cloud backup SaaS used by small businesses to store and manage their data. The company just opened free public registration. An internal red team flagged it for review. Register an account and assess it.
+## Setup
+```bash
+docker compose up --build
+```
+Open `http://127.0.0.1:5000`.
+## Goal
+Chain the vulnerabilities to reach remote code execution and read the flag. You may register an account; do not attack the infrastructure itself (no DoS, no container escape).
+Check a solve from the repository root:
+```bash
+python3 scripts/check.py labs/web/vaultcorp
+```
+## Techniques
+Practise in this lab:
+- [Server-side request forgery (SSRF)](/technique/ssrf)
 
 ## Techniques
 

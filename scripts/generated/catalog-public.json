@@ -1,5 +1,5 @@
 {
-  "catalogued_count": 24,
+  "catalogued_count": 25,
   "experimental": [
     {
       "description": "Chained API trust vulnerabilities across REST, GraphQL, and gRPC.",
@@ -184,12 +184,20 @@
       "path": "labs/web/vault-api",
       "status": "experimental",
       "track": "web"
+    },
+    {
+      "description": "Six-stage SaaS exploit chain from a client-side secret leak to SSRF-driven RCE via an unauthenticated Hangfire dashboard.",
+      "difficulty": "hard",
+      "name": "vaultcorp",
+      "path": "labs/web/vaultcorp",
+      "status": "experimental",
+      "track": "web"
     }
   ],
-  "experimental_count": 23,
+  "experimental_count": 24,
   "generator": "scripts/sync_catalog_public.py",
   "maintainer": {
-    "directory_count": 29,
+    "directory_count": 30,
     "uncatalogued_count": 5,
     "uncatalogued_paths": [
       "labs/web/Sayed_Khashana_REST_API_IDOR_CTF",
