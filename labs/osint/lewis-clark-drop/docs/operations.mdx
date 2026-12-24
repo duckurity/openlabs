@@ -1,0 +1,30 @@
+# Operations: The Lewis and Clark Trail Drop
+
+## Allowlisted hosts
+
+Players may use only these exact hostnames, and nothing else (no search engines, no open internet):
+
+- `www.openstreetmap.org`
+- `nominatim.openstreetmap.org`
+- `en.wikipedia.org`
+
+The same list appears in the player `README.md`. If a solve step needs a host that is not on this list, the lab must be changed or the host added with maintainer approval.
+
+## Lab contents
+
+- `app/monument.png`: the photo, a PNG with no GPS or camera metadata.
+- `app/field-note.txt`: points to the person's Wikipedia page without naming the person or the statue.
+- `app/index.html`: serves the photo and links to the field note and README.
+- Served by unprivileged nginx on `127.0.0.1:8089` (container port 8080).
+
+## Maintenance notes
+
+- OSM data is community-edited. Re-check that the node and its position still match before each release.
+- Wikipedia pages can change. Re-check that the birth date is unchanged before each release.
+
+## Drift checks
+
+- Confirm the three allowlisted hosts still resolve and the OSM reference node still exists.
+- Confirm the Wikipedia page named by the field note still shows the date.
+- Rebuild with `docker compose up -d --build` and check `http://127.0.0.1:8089/`.
+- Details are in `validation-report.mdx` and `security-report.mdx`.

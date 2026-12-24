@@ -161,7 +161,7 @@ Start with an `easy` lab. Read [how to play](/play) when you need the loop.
 
 Source: https://openlabs.duckurity.com/labs
 
-The public catalog lists **1 supported** and **21 experimental** labs with valid `lab.yml` metadata. Experimental labs are runnable but not promoted. 5 uncatalogued directories are maintainer-only and excluded from these totals.
+The public catalog lists **1 supported** and **24 experimental** labs with valid `lab.yml` metadata. Experimental labs are runnable but not promoted. 5 uncatalogued directories are maintainer-only and excluded from these totals.
 Open a brief. Run the service. Find the flag.
 Start with an `easy` lab. Read [how to play](/play) when you need the loop. Read the [rules](/rules) before you publish.
 
@@ -303,6 +303,48 @@ SECURE_MODE=0 docker compose up -d
 Sign in again.
 The wallet starts with `100` credits and the cart is empty.
 Read the [OpenLabs player guide](/play) for setup and flag verification.
+
+## Dns ecs bypass
+
+Source: https://openlabs.duckurity.com/labs/dns-ecs-bypass
+
+## Brief
+An internal DNS server answers queries for a protected zone. Its operators
+only want hosts on the internal network to resolve those names, so anyone
+querying from outside gets turned away.
+The server does not check where a query really comes from. It trusts
+something the client tells it. Work out what that is and read the
+protected zone.
+## Setup
+Start the lab:
+    docker compose up -d --build
+The DNS server listens on `127.0.0.1:5353` over UDP. Query it with `dig`:
+    dig @127.0.0.1 -p 5353 NAME
+Start with `flag.ctf.local`.
+## Goal
+Get past the access check and follow where the protected name leads.
+The flag has the form `duck{...}`.
+Verify your answer from the lab directory:
+```bash
+python3 ../../../scripts/check.py .
+```
+## Techniques
+Practise in this lab:
+- [EDNS Client Subnet (ECS) spoofing](/technique/ecs-spoofing)
+
+## Dns exfil
+
+Source: https://openlabs.duckurity.com/labs/dns-exfil
+
+## Brief
+A compromised host leaked data through DNS queries. The capture is in `app/dns_exfil.pcap`.
+## Setup
+Run `docker compose up -d` and open `http://localhost:8080/dns_exfil.pcap`.
+## Goal
+Analyze the capture and recover the exfiltrated flag. Verify your solve with `python3 scripts/check.py labs/network/dns-exfil`.
+## Techniques
+Practise in this lab:
+- [DNS abuse and exfiltration](/technique/dns)
 
 ## Duck cross
 
@@ -786,6 +828,37 @@ python3 ../../../scripts/check.py .
 Practise in this lab:
 - [Broken object-level authorization (IDOR)](/technique/idor)
 
+## Lewis clark drop
+
+Source: https://openlabs.duckurity.com/labs/lewis-clark-drop
+
+## Brief
+A contact was traveling along the Lewis and Clark Trail when they disappeared. Before going dark, they sent a photo of a monument. There are several similar monuments along the trail, but only one matches this exact photo.
+Find the correct monument and the detail left behind in the field note.
+## Setup
+Start the lab:
+    docker compose up -d --build
+Then open http://localhost:8089 in your browser (the lab listens on 127.0.0.1 only). The page shows the photo and the field note.
+This lab needs limited internet access. You may use only these three websites, and nothing else (no search engines):
+- `www.openstreetmap.org`
+- `nominatim.openstreetmap.org`
+- `en.wikipedia.org`
+## Goal
+Identify the monument from the photo, find its location on OpenStreetMap, and use the field note to find a date on Wikipedia.
+Submit one flag in the form `duck{...}`, built like this (lowercase letters, digits and underscores only):
+- `n` or `s`, then the latitude rounded to 3 decimals, with the dot written as `_`
+- `e` or `w`, then the longitude rounded to 3 decimals, with the minus sign dropped and the dot written as `_`
+- the month and day as four digits (`mmdd`)
+- the four-digit year
+Join the four parts with `_` and put them inside `duck{` and `}`.
+Verify your answer from the lab directory:
+```bash
+python3 ../../../scripts/check.py .
+```
+## Techniques
+Practise in this lab:
+- [Open-source intelligence (OSINT)](/technique/osint)
+
 ## Nexora platform
 
 Source: https://openlabs.duckurity.com/labs/nexora-platform
@@ -1246,6 +1319,55 @@ Same family of flaw — unsanitized input reaching an interpreter — but the in
 **Do I need special tooling?**
 A browser or `curl` is enough to start. Read [how to play](/play) for the loop.
 
+## DNS abuse and exfiltration
+
+Source: https://openlabs.duckurity.com/technique/dns
+
+## Overview
+DNS is the phonebook of the Internet. It translates domain names to IP addresses. Attackers abuse it for command and control or data exfiltration because DNS traffic is frequently allowed through firewalls.
+## Examples
+See the [dns-exfil](/labs/dns-exfil) lab, where a compromised host leaks data through DNS queries.
+## Related labs
+- [dns-exfil](/labs/dns-exfil): recover a flag hidden in DNS queries inside a packet capture.
+## FAQ
+### Why do attackers use DNS for exfiltration?
+DNS traffic is rarely blocked, so data hidden in query names can leave a network even when other outbound traffic is filtered.
+### How can defenders spot it?
+Look for unusually long or high-entropy subdomains, many queries to a single unfamiliar domain, and regular query patterns that do not match normal browsing.
+## FAQ
+### Why do attackers use DNS for exfiltration?
+DNS traffic is rarely blocked, so data hidden in query names can leave a network even when other outbound traffic is filtered.
+### How can defenders spot it?
+Look for unusually long or high-entropy subdomains, many queries to a single unfamiliar domain, and regular query patterns that do not match normal browsing.
+
+## EDNS Client Subnet (ECS) spoofing
+
+Source: https://openlabs.duckurity.com/technique/ecs-spoofing
+
+## Overview
+EDNS Client Subnet (RFC 7871) lets a resolver's client declare which network
+it is querying from, so the resolver can return geographically relevant
+answers. The field is just part of the query the client sends — nothing
+authenticates it. A server that uses it to decide whether a zone is
+"internal-only" is trusting data the client wrote itself.
+## Examples
+Look for a DNS service that refuses a plain query but behaves differently
+once an EDNS Client Subnet option is attached (for example with
+`dig +subnet=<cidr>`). A `REFUSED` baseline followed by a successful answer
+once a specific subnet is declared is the tell.
+## Related labs
+Practise on a live target:
+- [Dns ecs bypass](/labs/dns-ecs-bypass) — a DNS zone gated on a client-declared subnet instead of the real source IP.
+Browse all [labs](/labs) when it is solved.
+## FAQ
+**Is this the same as IP spoofing?**
+No. Real IP spoofing forges the packet's source address and usually can't
+complete a UDP round trip back to the attacker. ECS spoofing forges a field
+*inside* a normal, correctly-addressed query — the response comes straight
+back, no packet-level tricks needed.
+**Do I need special tooling?**
+No. `dig` and `nmap` are enough. Read [how to play](/play) for the loop.
+
 ## Broken object-level authorization (IDOR)
 
 Source: https://openlabs.duckurity.com/technique/idor
@@ -1440,6 +1562,64 @@ No. The server must reject or ignore the field. A client can edit a request outs
 Use your own authorized test object, preserve a normal request, add one low-impact candidate property, and verify the stored result. Do not send broad property lists.
 ### Can PATCH be secure?
 Yes. PATCH is safe when the server allowlists paths and applies authorization and validation to every supported property.
+
+## Open-source intelligence (OSINT)
+
+Source: https://openlabs.duckurity.com/technique/osint
+
+## Overview
+Open-source intelligence, or OSINT, is the practice of answering a question using information that is publicly available. In a lab, that usually means a photo, a public map and a reference page. The skill is not finding data. It is deciding which source to trust and how to combine sources into one answer you can defend.
+> **A clue is not a fact**
+>
+> A photo or a search result gives a lead. A fact needs a second source that agrees with it.
+## Where clues appear
+Look at every part of the material you are given, not only the main subject.
+- The subject itself: a statue, building, sign, or landscape
+- Background details: trees, road layout, nearby structures, terrain
+- Text in the scene: plaques, signs, inscriptions
+- File properties and metadata, when the lab provides a file
+- Notes or captions that come with the material
+## Examples
+### Matching a monument
+A photo shows a bronze statue in a wooded park. A first search returns several statues of the same historical figure in different cities. Comparing the pose, the pedestal and the trees around it with a public map entry and a reference page rules out the lookalikes and leaves one candidate.
+### Reading a value from a map
+A public map lists a point for the monument. The investigator opens that point, reads its stored coordinates, and notes which source they came from. A reference page then supplies a date for a related person, and the two values are combined in the format the task describes.
+## How to approach a photo-to-location task
+Use only the sources the lab lists as allowed.
+1. Describe what you see before searching: shape, pose, material, setting.
+2. Form a short list of candidates that could match.
+3. Compare each candidate with the photo on a public map and a reference page.
+4. Reject candidates that differ in a clear way, such as a different pose or surroundings.
+5. Read the exact value you need from the map, for example a point's coordinates.
+6. Confirm any date or name on a second reference page.
+7. Combine the values using the format the lab describes.
+## Common mistakes and false assumptions
+### "The first search result is the answer"
+Places and monuments often share names. Check the location, the type of object and the surroundings before accepting a match.
+### "It looks similar, so it is the same"
+Replicas, copies and similar monuments exist. A match needs details that agree, not only a general resemblance.
+### "Rounding does not matter"
+Coordinates can be rounded or cut off, and the two can give different results. Follow the lab's stated rule exactly.
+## Impact and ethics
+Public information can still harm people when it is used to locate a person. Practise on material that a lab provides for that purpose. Do not apply these methods to private individuals, and do not publish personal details you find.
+## How defenders reduce exposure
+- Remove location metadata from photos before sharing them.
+- Review what the background of a photo reveals.
+- Avoid posting real-time location.
+- Check what public pages say about you or your organisation.
+## Related labs
+Apply this technique after studying it:
+- [Lewis and Clark trail drop](/labs/lewis-clark-drop)
+Browse all [labs](/labs), then read [how to play](/play) before starting a lab.
+## FAQ
+### What is OSINT?
+OSINT means gathering and analysing information from public sources. It covers photos, maps, public records and reference pages.
+### Is OSINT legal?
+Reading public information is generally legal, but how you use it can break laws or harm people. Use it only for authorised practice and lawful work.
+### Why does a lab limit which websites I can use?
+A fixed list keeps the challenge fair and reproducible. Everyone works from the same sources, so the answer does not depend on a search engine's results.
+### Why does the lab ask me to follow a rounding rule?
+A single agreed rule means every correct solve produces the same string. Without it, rounded and cut-off values would give different answers.
 
 ## SQL injection
 
