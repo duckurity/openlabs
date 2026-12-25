@@ -11,7 +11,7 @@ Reviewed on `2026-12-16`. Regenerate with `python3 scripts/m2_release_report.py 
 | CLI version | `0.2.0` |
 | Command envelope | `openlabs.command.v1` |
 | Lab contract | `1` |
-| Reviewed commit | `8f14761ef4c2` |
+| Reviewed commit | `7356d78d8414` |
 | Release evidence commit | `d6ebe8116452` |
 
 ## Supported manifest

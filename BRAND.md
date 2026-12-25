@@ -106,6 +106,16 @@ python3 scripts/sync_wiki.py wiki        # publish wiki/ to the wiki repo
 writes `MANIFEST.json` into the badges directory as a build artifact; the
 file is gitignored and never committed.
 
+The brand workflow regenerates badges on `main`, then opens
+`chore/brand-refresh-auto` when files change. `GITHUB_TOKEN` cannot
+create that pull request here: the organization blocks GitHub Actions
+from creating pull requests. Store a fine-grained PAT in
+`BRAND_PR_TOKEN` with `Contents: Read and write` and
+`Pull requests: Read and write` on `Duckurity/openlabs`. The job uses
+that token to push the branch and open or update the pull request, so
+`CI required` runs on the refresh. When generated assets drift and the
+secret is missing, the job fails.
+
 `sync_wiki.py wiki` clones `Duckurity/openlabs.wiki`, copies `wiki/*.md` in,
 commits as `github-actions[bot]` in CI, and pushes. The push token is read
 from `WIKI_PUSH_TOKEN`. The script hands the token to git through a
