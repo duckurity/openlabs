@@ -1,0 +1,68 @@
+---
+title: Dual check
+description: Two independent Windows PE binaries bound by a shared secret; derive the AES key that decrypts the embedded flag.
+track: binary
+difficulty: medium
+port: "8080"
+type: lab
+key: lab-dual-check
+slug: labs/dual-check
+intent: Solve a medium binary lab in Docker.
+keywords:
+  primary: Dual check binary security lab docker
+  secondary:
+    - medium binary practice
+    - openlabs dual-check
+verified: true
+score: 100
+score_grade: A
+status: experimental
+linksTo:
+  - technique/static-binary-analysis-ghidra
+  - technique/chained-byte-transform-reversing
+  - technique/client-side-obfuscation-xor-base64-masking
+  - technique/aes-key-derivation-from-split-secrets
+author_name: "YousefElSayed19"
+author_url: "https://github.com/YousefElSayed19"
+author_avatar: "https://github.com/YousefElSayed19.png"
+author_date: "2026-10-21"
+ogImage: /og/labs-dual-check.png
+---
+
+{/* Generated from labs/binary/dual-check/lab.yml and README.md. Do not edit by hand. Run scripts/sync_site_content.py. */}
+
+`medium` · `binary`
+
+## Brief
+
+Two independent Windows PE binaries, game.exe and checker.exe, are bound by a shared secret. Recover an obfuscated password from game.exe, then read checker.exe's decompiled code to reimplement a chained byte transform and derive the AES-128 key that decrypts the embedded flag.
+
+## Setup
+
+No install step. Run the binaries directly:
+
+```bash
+wine bin/game.exe      # or run natively on Windows
+wine bin/checker.exe
+```
+
+This is a BYOD, artifact-only lab. `docker-compose.yml` only serves the binaries and the player briefing for convenience and is never required to solve it.
+
+## Goal
+
+Recover both passwords and the derived AES key through static analysis, then run checker.exe to decrypt and print the flag.
+
+Check a solve from the lab directory:
+
+```bash
+python3 check.py "duck{...}"
+```
+## Techniques
+
+Practise in this lab:
+
+- [Static binary analysis with a decompiler](/technique/static-binary-analysis-ghidra)
+- [Reimplementing a chained byte transform from decompiled code](/technique/chained-byte-transform-reversing)
+- [Reversing client-side obfuscation (XOR, Base64, byte-masking)](/technique/client-side-obfuscation-xor-base64-masking)
+- [AES key derivation from client-controlled split secrets](/technique/aes-key-derivation-from-split-secrets)
+

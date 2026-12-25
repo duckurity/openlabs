@@ -1,0 +1,9 @@
+contract_version: 1
+name: dual-check
+track: binary
+difficulty: medium
+description: Two independent Windows PE binaries bound by a shared secret; derive the AES key that decrypts the embedded flag.
+flag_hash: 731af593826aaff1b4c02b537f8c35200b13753322b1817f64d95e3edc3d9124
+status: experimental
+techniques: [static-binary-analysis-ghidra, chained-byte-transform-reversing, client-side-obfuscation-xor-base64-masking, aes-key-derivation-from-split-secrets]
+port: 8091
