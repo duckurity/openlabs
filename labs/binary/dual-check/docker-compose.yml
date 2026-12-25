@@ -10,9 +10,10 @@ version: "3.9"
 #
 # This service exists only so the catalog's general docker-compose.yml /
 # validate.py requirement has something to validate for an artifact-only
-# binary lab: it serves this folder's two binaries and the maintainer docs
+# binary lab: it serves this folder's two binaries and the player briefing
 # over plain HTTP, for convenience, and is never required to solve the
-# challenge.
+# challenge. The rest of docs/ (including the spoiler walkthrough in
+# official-solution.mdx) is not mounted and is not reachable here.
 #
 # Base image pinned to the same digest used by the sibling binary-track
 # lab's (nexawallet) distribution helper — author-confirmed via
@@ -22,13 +23,12 @@ version: "3.9"
 services:
   dualcheck-dist:
     image: python:3.12-alpine@sha256:1b668429b3511ab407d8e00648891631b0b1a4d7e15e3ca70f38ab5b91ad4ab4
-    container_name: dualcheck-dist
     working_dir: /dist
     volumes:
       - ./bin/game.exe:/dist/game.exe:ro
       - ./bin/checker.exe:/dist/checker.exe:ro
-      - ./docs:/dist/docs:ro
+      - ./docs/player-briefing.mdx:/dist/player-briefing.mdx:ro
     ports:
-      - "8091:8091"
+      - "127.0.0.1:8091:8091"
     command: ["python3", "-m", "http.server", "8091"]
-    restart: unless-stopped
+    restart: "no"

@@ -42,7 +42,7 @@
       "track": "network"
     },
     {
-      "description": "Two independent Windows PE binaries bound by a shared secret \u2014 recover an obfuscated password from game.exe, then reimplement a chained transform read from checker.exe's decompiled code to derive the AES-128 key that decrypts the embedded flag.",
+      "description": "Two independent Windows PE binaries bound by a shared secret; derive the AES key that decrypts the embedded flag.",
       "difficulty": "medium",
       "name": "dual-check",
       "path": "labs/binary/dual-check",
