@@ -22,6 +22,7 @@ python3 scripts/score_lab.py --min 70 --json score-report.json
 
 | Directory | Catalog status | Score | Structural blockers | Score recommendations | Action | Owner | Follow-up issue title |
 |:---|:---:|:---:|:---|:---|:---|:---|:---|
+| `labs/binary/duckleak` | experimental | 100 | none | none | maintain | maintainers | none |
 | `labs/network/dns-ecs-bypass` | experimental | 100 | none | none | maintain | maintainers | none |
 | `labs/network/dns-exfil` | experimental | 100 | none | none | maintain | maintainers | none |
 | `labs/osint/lewis-clark-drop` | experimental | 100 | none | none | maintain | maintainers | none |
@@ -43,7 +44,6 @@ python3 scripts/score_lab.py --min 70 --json score-report.json
 | `labs/web/firmdrama` | experimental | 100 | none | none | maintain | maintainers | none |
 | `labs/web/invoiceportal` | experimental | 78 | none | dockerfile: no USER directive (runs as root); docs: README missing ## Goal; docs: no challenge-sheet PDF beside the lab | maintain | maintainers | M0-05 follow-up: raise invoiceportal score hygiene (optional) |
 | `labs/web/nexora-platform` | experimental | 97 | none | docs: no challenge-sheet PDF beside the lab | maintain | maintainers | none |
-| `labs/web/parcelpoint` | experimental | 100 | none | none | maintain | maintainers | none |
 | `labs/web/shopvault` | experimental | 97 | none | docs: no challenge-sheet PDF beside the lab | maintain | maintainers | none |
 | `labs/web/shopx-dep-confusion` | experimental | 90 | none | none | maintain | maintainers | none |
 | `labs/web/snapconnect` | experimental | 81 | none | dockerfile: no USER directive (runs as root); docs: no challenge-sheet PDF beside the lab | maintain | maintainers | M0-05 follow-up: snapconnect techniques and docs score pass |
