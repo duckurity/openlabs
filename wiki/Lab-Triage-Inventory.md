@@ -22,7 +22,7 @@ python3 scripts/score_lab.py --min 70 --json score-report.json
 
 | Directory | Catalog status | Score | Structural blockers | Score recommendations | Action | Owner | Follow-up issue title |
 |:---|:---:|:---:|:---|:---|:---|:---|:---|
-| `labs/crypto/sealdesk` | experimental | 100 | none | none | maintain | maintainers | none |
+| `labs/binary/duckleak` | experimental | 100 | none | none | maintain | maintainers | none |
 | `labs/network/dns-ecs-bypass` | experimental | 100 | none | none | maintain | maintainers | none |
 | `labs/network/dns-exfil` | experimental | 100 | none | none | maintain | maintainers | none |
 | `labs/osint/lewis-clark-drop` | experimental | 100 | none | none | maintain | maintainers | none |
