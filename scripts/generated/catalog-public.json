@@ -58,6 +58,14 @@
       "track": "web"
     },
     {
+      "description": "An internal vault app that keeps its PIN and promo code inside the APK.",
+      "difficulty": "easy",
+      "name": "duckleak",
+      "path": "labs/binary/duckleak",
+      "status": "experimental",
+      "track": "binary"
+    },
+    {
       "description": "A gRPC document archive with authentication and a SQL injection vulnerability.",
       "difficulty": "medium",
       "name": "duckrpc-archive",
