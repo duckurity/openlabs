@@ -1,5 +1,5 @@
 {
-  "catalogued_count": 25,
+  "catalogued_count": 26,
   "experimental": [
     {
       "description": "Chained API trust vulnerabilities across REST, GraphQL, and gRPC.",
@@ -202,10 +202,10 @@
       "track": "web"
     }
   ],
-  "experimental_count": 24,
+  "experimental_count": 25,
   "generator": "scripts/sync_catalog_public.py",
   "maintainer": {
-    "directory_count": 30,
+    "directory_count": 31,
     "uncatalogued_count": 5,
     "uncatalogued_paths": [
       "labs/web/Sayed_Khashana_REST_API_IDOR_CTF",
