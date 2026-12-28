@@ -53,9 +53,14 @@ def escape_cell(text: str) -> str:
 
 
 def wiki_content_for_check(text: str) -> str:
+    """Compare wiki bodies without per-commit stamps.
+
+    The page no longer carries the reviewed date and commit, because they made every
+    pair of open lab pull requests conflict. Pages generated before that still pass.
+    """
     kept: list[str] = []
     for line in text.splitlines():
-        if line.startswith("Reviewed on `"):
+        if line.startswith(("Reviewed on `", "Regenerate with `")):
             continue
         if line.startswith("| Reviewed commit |"):
             continue
@@ -140,8 +145,9 @@ def render_wiki(report: dict) -> str:
         "Completion record for milestone **M2 - One-command lab lifecycle** and "
         "[#133 M2-10](https://github.com/duckurity/openlabs/issues/133).",
         "",
-        f"Reviewed on `{report['reviewed_on']}`. Regenerate with "
-        "`python3 scripts/m2_release_report.py --write-wiki wiki/M2-Release-Evidence.md`.",
+        "Regenerate with "
+        "`python3 scripts/m2_release_report.py --write-wiki wiki/M2-Release-Evidence.md`. "
+        "Write `--json` when you need the reviewed git commit and date.",
         "",
         "## Release markers",
         "",
@@ -150,7 +156,6 @@ def render_wiki(report: dict) -> str:
         f"| CLI version | `{report['cli_version']}` |",
         f"| Command envelope | `{report['envelope_version']}` |",
         f"| Lab contract | `{report['lab_contract_version']}` |",
-        f"| Reviewed commit | `{report['reviewed_commit'][:12]}` |",
         f"| Release evidence commit | `{report['release_evidence_commit'][:12]}` |",
         "",
         "## Supported manifest",

@@ -266,16 +266,16 @@ def escape_cell(text: str) -> str:
 
 
 def wiki_content_for_check(text: str) -> str:
-    """Compare wiki bodies without the rolling reviewed-on line.
+    """Compare wiki bodies without the regenerate line.
 
-    That line follows ``HEAD`` commit date and drifts on every merge to ``main``
-    even when the catalog manifest is unchanged, which breaks CI after deps-only
-    merges. Regenerate the full page with ``--write-wiki`` when inventory data
-    changes.
+    That line used to carry a reviewed-on date that followed ``HEAD`` and made every
+    pair of open lab pull requests conflict. Pages generated before the date was
+    dropped still pass. Regenerate the full page with ``--write-wiki`` when
+    inventory data changes.
     """
     kept: list[str] = []
     for line in text.splitlines():
-        if line.startswith("Reviewed on `"):
+        if line.startswith(("Reviewed on `", "Regenerate with `")):
             continue
         kept.append(line)
     return "\n".join(kept).rstrip() + "\n"
@@ -291,7 +291,7 @@ def render_wiki(report: dict) -> str:
         "Use it before enabling branch protection on `main`. Depends on "
         "[#71](https://github.com/duckurity/openlabs/issues/71) (**CI required**).",
         "",
-        f"Reviewed on `{report['reviewed_on']}`. Regenerate with "
+        "Regenerate with "
         "`python3 scripts/baseline_report.py --write-wiki wiki/M0-Baseline-Evidence.md`. "
         "Write `--json` when you need the reviewed git commit and full inventory snapshot.",
         "",
