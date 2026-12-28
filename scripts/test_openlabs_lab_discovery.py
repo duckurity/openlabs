@@ -81,12 +81,25 @@ def _mini_repo(tmp: Path) -> Path:
     return tmp
 
 
+def _expected_counts() -> dict[str, int]:
+    """Count labs from lab.yml directly, so adding a lab never needs an edit here."""
+    counts = {"supported": 0, "experimental": 0}
+    for lab_yml in (REPO_ROOT / "labs").glob("*/*/lab.yml"):
+        for line in lab_yml.read_text(encoding="utf-8").splitlines():
+            if line.startswith("status:"):
+                counts[line.split(":", 1)[1].strip()] += 1
+    return counts
+
+
 def test_list_json_baseline_counts() -> None:
     code, out, _err = _run(["--json", "lab", "list"])
     assert code == 0
     payload = _json(out, label="list.json")
     assert payload["data"]["action"] == "list"
-    assert payload["data"]["counts"] == {"supported": 1, "experimental": 24}
+    expected = _expected_counts()
+    assert expected["experimental"] > 0
+    assert payload["data"]["counts"] == expected
+    assert len(payload["data"]["experimental"]) == expected["experimental"]
     supported = payload["data"]["supported"]
     assert len(supported) == 1
     assert supported[0]["slug"] == "duck-cross"
@@ -101,7 +114,7 @@ def test_list_human_sections() -> None:
     assert code == 0
     assert err == ""
     assert "supported (1):" in out
-    assert "experimental (24):" in out
+    assert f"experimental ({_expected_counts()['experimental']}):" in out
     assert "duck-cross" in out
 
 

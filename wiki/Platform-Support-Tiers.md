@@ -44,10 +44,10 @@ published on the [M2 release evidence](M2-Release-Evidence) page.
 
 ## Experimental labs
 
-The catalog lists **20 experimental** labs. They appear in `lab list` with
-status and blockers. OpenLabs does **not** guarantee `lab setup`, `start`,
-`verify`, `reset`, or `stop` for them. Mutations return `OL-0039` when the lab
-status or compose safety rules block the operation.
+Labs with `status: experimental` appear in `lab list` with their status and
+blockers. [Home](Home) lists the current totals. OpenLabs does **not** guarantee
+`lab setup`, `start`, `verify`, `reset`, or `stop` for them. Mutations return
+`OL-0039` when the lab status or compose safety rules block the operation.
 
 Experimental labs are not lifecycle-guaranteed. Use maintainer scripts or manual
 compose only when you accept that risk.
