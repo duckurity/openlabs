@@ -25,6 +25,7 @@ verifies a player's flag against the stored SHA-256 hash.
 | `scripts/test_brand.sh` | integration-test the brand pipeline in a temp clone |
 | `BRAND.md` | color, type, badge, and pipeline reference |
 | `scripts/sync_catalog_public.py` | public catalog counts and README/wiki/site listings from `lab.yml`, zero dependencies |
+| `scripts/sync_generated.py` | regenerates or checks every shared catalog file; `main` owns them, lab pull requests do not commit them |
 | `scripts/sync_wiki.py` | asset version bumps and wiki repo sync, zero dependencies |
 | `scripts/sync_site_content.py` | generates `content/labs/` from `labs/` at build time; zero dependencies |
 | `scripts/score_lab.py` | scores each lab 0-100 (structure, secrets, Dockerfile, compose, docs); blocks CI below 70 |
@@ -36,7 +37,7 @@ verifies a player's flag against the stored SHA-256 hash.
 | `app/styles/theming.css` | design tokens: palette, type, radius; edit here, never hardcode values in components |
 | `.github/workflows/site.yml` | syncs content, builds the site, and deploys to Pages on `main` |
 | `.github/workflows/labs.yml` | CI: validate, security, content, PDF; required check `CI required` |
-| `.github/workflows/brand.yml` | regenerates badges, bumps asset versions, syncs the wiki |
+| `.github/workflows/brand.yml` | regenerates badges and shared catalog files, opens the refresh pull request, syncs the wiki |
 | `contracts/` | JSON Schema, diagnostics registry, CLI spec (spec only until shipped) |
 | `scripts/openlabs_contract.py` | shared `lab.yml` parser and v1 typed model |
 | `scripts/test_contract.py` | local and CI contract conformance gate |
@@ -101,6 +102,9 @@ python3 scripts/check.py labs/web/duck-cross
 python3 scripts/make_badges.py           # regenerate badges and chips
 python3 scripts/sync_catalog_public.py --write  # public catalog counts and listings
 python3 scripts/sync_catalog_public.py --check  # fail if generated catalog output is stale
+python3 scripts/sync_generated.py --write # regenerate every shared catalog file
+python3 scripts/sync_generated.py --check # strict check, as run on main
+python3 scripts/test_sync_generated.py    # generated-file ownership contract
 python3 scripts/make_lab_pdf.py --all --strict   # rebuild every lab sheet pdf
 python3 scripts/sync_wiki.py bump        # hash-stamp asset refs (?v=)
 python3 scripts/sync_wiki.py wiki        # publish wiki/ to the wiki repo

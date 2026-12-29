@@ -146,6 +146,30 @@ https://github.com/rhysd/actionlint/releases/tag/v1.7.7 and verify the
 linux_amd64 tarball against `actionlint_1.7.7_checksums.txt` from the same
 release. The script does not download or install tools for you.
 
+## Generated files
+
+`main` owns every file derived from the lab catalog. Do not commit changes to
+these files in a lab pull request:
+
+- `README.md` lab tables and badges, `wiki/Home.md`
+- `content/labs/index.mdx`, `public/llms.txt`, `public/llms-full.txt`
+- `scripts/generated/catalog-public.json`
+- `wiki/Lab-Triage-Inventory.md`, `wiki/M0-Baseline-Evidence.md`,
+  `wiki/M2-Release-Evidence.md`
+
+After a merge, the `brand` workflow regenerates them and opens one refresh pull
+request. `main` fails its generated-file check until that pull request merges.
+
+A lab pull request adds:
+
+- the lab under `labs/<track>/<lab-name>/`, and a page for each new technique
+- its page, `content/labs/<lab-name>.mdx`
+- one row in `scripts/fixtures/lab_triage_registry.json`
+- one row in `scripts/fixtures/lab_creator_github.json` with your GitHub login
+
+Generate the page with `python3 scripts/sync_generated.py --write`, commit only
+that page, and discard the other generated changes.
+
 ## Pull requests
 
 1. One lab per pull request.

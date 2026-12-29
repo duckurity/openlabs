@@ -37,6 +37,16 @@ to `main`). Root `package.json` / lockfile bumps only matched the content
 scope before M0-08 follow-up, which skipped **Validate labs** (including the
 M0 wiki check) on the PR but ran it on merge to `main`.
 
+## Generated catalog files
+
+Pull requests run `python3 scripts/sync_generated.py --write` in the runner.
+This proves the generators accept the change without asking the branch to commit
+shared listings. `push` to `main` and the `chore/brand-refresh-auto` pull request
+run `--check`, so committed files must match `lab.yml`.
+
+After a lab merges, `main` stays red on this check until the refresh pull
+request from `brand.yml` merges.
+
 ## Change-to-job matrix
 
 | Change example | Validate | Security | Content | PDF | duck-cross proof |
@@ -67,7 +77,7 @@ provides to Actions on PRs.
 python3 scripts/test_m2.py
 python3 scripts/test_ci_routing_matrix.py
 bash scripts/lint_workflows.sh
-python3 scripts/baseline_report.py --check --wiki wiki/M0-Baseline-Evidence.md
+python3 scripts/sync_generated.py --check
 ```
 
 The **Prove duck-cross L0-L6** job uploads legacy prove evidence and a Tier 1
