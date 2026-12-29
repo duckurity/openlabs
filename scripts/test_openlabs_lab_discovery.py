@@ -15,6 +15,7 @@ SCRIPTS = REPO_ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 from cli_contract import validate_envelope  # noqa: E402
+from lab_inventory import lab_status  # noqa: E402
 from openlabs_cli.lab_discovery import (  # noqa: E402
     LabSelectionError,
     ResolvedLab,
@@ -82,13 +83,9 @@ def _mini_repo(tmp: Path) -> Path:
 
 
 def _expected_counts() -> dict[str, int]:
-    """Count labs from lab.yml directly, so adding a lab never needs an edit here."""
-    counts = {"supported": 0, "experimental": 0}
-    for lab_yml in (REPO_ROOT / "labs").glob("*/*/lab.yml"):
-        for line in lab_yml.read_text(encoding="utf-8").splitlines():
-            if line.startswith("status:"):
-                counts[line.split(":", 1)[1].strip()] += 1
-    return counts
+    """Count labs through the CLI discovery helpers, so a new lab needs no edit here."""
+    statuses = [lab_status(lab) for lab in discover_catalog_labs(REPO_ROOT)]
+    return {name: statuses.count(name) for name in ("supported", "experimental")}
 
 
 def test_list_json_baseline_counts() -> None:
