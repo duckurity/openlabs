@@ -36,14 +36,12 @@ def main() -> int:
         print("m0_branch_protection: missing CI required check")
         failures += 1
 
-    wiki = SCRIPTS.parent / "wiki" / "M0-Baseline-Evidence.md"
+    # Page freshness belongs to sync_generated.py, which runs strictly on main.
     result = subprocess.run(
         [
             sys.executable,
             str(SCRIPTS / "baseline_report.py"),
             "--check",
-            "--wiki",
-            str(wiki),
         ],
         cwd=SCRIPTS.parent,
         capture_output=True,

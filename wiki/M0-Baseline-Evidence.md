@@ -97,6 +97,7 @@ Run these from a clean checkout when reproducing **CI required** scope on `main`
 ### Validate labs
 
 ```bash
+python3 scripts/sync_generated.py --check
 python3 scripts/validate.py
 python3 scripts/test_m2.py
 python3 scripts/test_contract.py
@@ -106,7 +107,8 @@ python3 scripts/test_lab_triage_inventory.py
 python3 scripts/test_sync_catalog_public.py
 python3 scripts/test_ci_routing_matrix.py
 python3 scripts/test_baseline_report.py
-python3 scripts/baseline_report.py --check
+python3 scripts/test_sync_generated.py
+python3 scripts/test_lab_author_metadata.py
 ```
 
 ### Validate compose files (when in scope)
@@ -133,8 +135,7 @@ python3 scripts/score_lab.py --min 70 --json score-report.json
 ### Content contracts
 
 ```bash
-python3 scripts/sync_catalog_public.py --check
-python3 scripts/sync_site_content.py
+python3 scripts/sync_generated.py --check
 pnpm install --frozen-lockfile
 pnpm exec contentbit doctor --strict-seo
 ```

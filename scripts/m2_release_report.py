@@ -52,24 +52,6 @@ def escape_cell(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
 
 
-def wiki_content_for_check(text: str) -> str:
-    """Compare wiki bodies without per-commit stamps.
-
-    The page no longer carries the reviewed date and commit, because they made every
-    pair of open lab pull requests conflict. Pages generated before that still pass.
-    """
-    kept: list[str] = []
-    for line in text.splitlines():
-        if line.startswith(("Reviewed on `", "Regenerate with `")):
-            continue
-        if line.startswith("| Reviewed commit |"):
-            continue
-        if line.startswith("| Release evidence commit |"):
-            continue
-        kept.append(line)
-    return "\n".join(kept).rstrip() + "\n"
-
-
 def validate_hosted_evidence(fixture: dict, hosted: dict) -> list[str]:
     errors: list[str] = []
     url = fixture.get("hosted_ci_run_url")
@@ -310,7 +292,7 @@ def main() -> int:
         if args.wiki:
             expected = render_wiki(report)
             actual = args.wiki.read_text(encoding="utf-8") if args.wiki.is_file() else ""
-            if wiki_content_for_check(actual) != wiki_content_for_check(expected):
+            if actual != expected:
                 print(
                     f"wiki stale: regenerate with --write-wiki {args.wiki}",
                     file=sys.stderr,

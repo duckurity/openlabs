@@ -27,6 +27,11 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # Shared catalog files are refreshed on main by brand.yml, so lab pull requests
+  # regenerate them in the runner. main and the refresh pull request must match.
+  GENERATED_MODE: ${{ github.event_name == 'pull_request' && github.head_ref != 'chore/brand-refresh-auto' && '--write' || '--check' }}
+
 jobs:
   detect-changes:
     name: Detect change scope
@@ -98,6 +103,11 @@ jobs:
               - 'scripts/test_lab_triage*.py'
               - 'scripts/test_sync_catalog*.py'
               - 'scripts/test_baseline_report.py'
+              - 'scripts/sync_generated.py'
+              - 'scripts/test_sync_generated.py'
+              - 'scripts/m2_release_report.py'
+              - 'scripts/test_m2_release_report.py'
+              - '.github/workflows/brand.yml'
               - 'scripts/ci_routing.py'
               - 'scripts/baseline_report.py'
               - 'scripts/fixtures/**'
@@ -127,6 +137,7 @@ jobs:
               - 'pnpm-lock.yaml'
               - 'scripts/sync_site_content.py'
               - 'scripts/sync_catalog_public.py'
+              - 'scripts/sync_generated.py'
               - 'scripts/openlabs_contract.py'
               - 'scripts/contract_schema.py'
               - 'contracts/tracks.json'
@@ -218,10 +229,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+
+      - name: Sync generated catalog files
+        run: python3 scripts/sync_generated.py "$GENERATED_MODE"
 
       - name: Validate lab structure and metadata
         run: |
@@ -232,8 +248,8 @@ jobs:
           python3 scripts/test_lab_triage_inventory.py
           python3 scripts/test_sync_catalog_public.py
           python3 scripts/test_baseline_report.py
+          python3 scripts/test_sync_generated.py
           python3 scripts/test_lab_author_metadata.py
-          python3 scripts/baseline_report.py --check --wiki wiki/M0-Baseline-Evidence.md
 
       - name: Validate compose files
         if: needs.detect-changes.outputs.run_compose == 'true'
@@ -384,12 +400,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Regenerate lab pages
-        env:
-          OPENLABS_SYNC_HERMETIC: "1"
+      - name: Sync generated catalog files
         run: |
-          python3 scripts/sync_catalog_public.py --check
-          python3 scripts/sync_site_content.py --check
+          python3 scripts/sync_generated.py "$GENERATED_MODE"
           python3 scripts/test_lab_author_metadata.py
 
       - name: Check strict SEO contracts
