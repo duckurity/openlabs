@@ -8,6 +8,7 @@ house voice. The validator checks the mechanics; you check the craft.
 - `name` matches the directory name.
 - The lab has a player `README.md` brief.
 - `labs/_template/` is untouched.
+- Shared generated files are not in the diff. `main` refreshes them after merge.
 
 ## Mechanics
 

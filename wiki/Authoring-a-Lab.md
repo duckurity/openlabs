@@ -9,7 +9,9 @@ the rules a lab needs to merge. If you have not read
 3. Write the brief.
 4. Build the service.
 5. Run the validator.
-6. Open a pull request.
+6. Generate and commit the lab page. See
+   [Generated files](https://github.com/duckurity/openlabs/blob/main/CONTRIBUTING.md#generated-files).
+7. Open a pull request.
 
 CI runs the same validator. All checks must pass before review.
 
