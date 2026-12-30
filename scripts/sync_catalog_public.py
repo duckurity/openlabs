@@ -316,8 +316,14 @@ def check_stale() -> list[str]:
     home = (REPO_ROOT / "wiki" / "Home.md").read_text(encoding="utf-8")
     if MARKER_START in home and expected["wiki_block"] not in home:
         errors.append("stale wiki/Home.md catalog-public block")
+    if home_badges_stale(home, catalog):
+        errors.append("stale wiki/Home.md catalog-public badge block")
 
     return errors
+
+
+def home_badges_stale(home: str, catalog: dict) -> bool:
+    return MARKER_BADGES_START in home and render_wiki_badge_block(catalog) not in home
 
 
 def write_all() -> None:

@@ -27,11 +27,6 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  # Shared catalog files are refreshed on main by brand.yml, so lab pull requests
-  # regenerate them in the runner. main and the refresh pull request must match.
-  GENERATED_MODE: ${{ github.event_name == 'pull_request' && github.head_ref != 'chore/brand-refresh-auto' && '--write' || '--check' }}
-
 jobs:
   detect-changes:
     name: Detect change scope
@@ -105,6 +100,7 @@ jobs:
               - 'scripts/test_baseline_report.py'
               - 'scripts/sync_generated.py'
               - 'scripts/test_sync_generated.py'
+              - 'CONTRIBUTING.md'
               - 'scripts/m2_release_report.py'
               - 'scripts/test_m2_release_report.py'
               - '.github/workflows/brand.yml'
@@ -221,6 +217,34 @@ jobs:
             echo "- Build lab sheets: \`${{ steps.scope.outputs.run_pdf }}\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
+  # Runs on every pull request, whatever its paths. The other jobs regenerate the
+  # shared files, so only this one sees them as submitted.
+  generated-files:
+    name: Generated files
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # brand.yml pushes this branch here. A fork that reuses the name gets the lab check.
+      REFRESH_PR: ${{ github.head_ref == 'chore/brand-refresh-auto' && github.event.pull_request.head.repo.full_name == github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      # The checkout is the merge commit, so its first parent is the base branch.
+      - name: Check submitted files
+        if: env.REFRESH_PR != 'true'
+        run: python3 scripts/sync_generated.py --submitted HEAD^1
+
+      - name: Check refreshed files
+        if: env.REFRESH_PR == 'true'
+        run: python3 scripts/sync_generated.py --check
+
   validate:
     name: Validate labs
     needs: detect-changes
@@ -237,7 +261,7 @@ jobs:
           python-version: "3.12"
 
       - name: Sync generated catalog files
-        run: python3 scripts/sync_generated.py "$GENERATED_MODE"
+        run: python3 scripts/sync_generated.py --write
 
       - name: Validate lab structure and metadata
         run: |
@@ -402,7 +426,7 @@ jobs:
 
       - name: Sync generated catalog files
         run: |
-          python3 scripts/sync_generated.py "$GENERATED_MODE"
+          python3 scripts/sync_generated.py --write
           python3 scripts/test_lab_author_metadata.py
 
       - name: Check strict SEO contracts
@@ -439,23 +463,28 @@ jobs:
     name: CI required
     needs:
       - detect-changes
+      - generated-files
       - validate
       - reference-lab
       - security
       - content
       - pdf
-    if: always() && needs.detect-changes.result == 'success'
+    # Always report: GitHub counts a skipped required check as passing.
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Aggregate required results
         shell: bash
         env:
+          RESULT_SCOPE: ${{ needs.detect-changes.result }}
+          RUN_GENERATED: ${{ github.event_name == 'pull_request' }}
           RUN_VALIDATE: ${{ needs.detect-changes.outputs.run_validate }}
           RUN_REFERENCE: ${{ needs.detect-changes.outputs.run_reference }}
           RUN_SECURITY: ${{ needs.detect-changes.outputs.run_security }}
           RUN_CONTENT: ${{ needs.detect-changes.outputs.run_content }}
           RUN_PDF: ${{ needs.detect-changes.outputs.run_pdf }}
+          RESULT_GENERATED: ${{ needs.generated-files.result }}
           RESULT_VALIDATE: ${{ needs.validate.result }}
           RESULT_REFERENCE: ${{ needs.reference-lab.result }}
           RESULT_SECURITY: ${{ needs.security.result }}
@@ -477,6 +506,8 @@ jobs:
             echo "${name}: required but finished with ${result}" >&2
             fail=1
           }
+          check "Detect change scope" "true" "$RESULT_SCOPE"
+          check "Generated files" "$RUN_GENERATED" "$RESULT_GENERATED"
           check "Validate labs" "$RUN_VALIDATE" "$RESULT_VALIDATE"
           check "Prove duck-cross L0-L6" "$RUN_REFERENCE" "$RESULT_REFERENCE"
           check "Security scan" "$RUN_SECURITY" "$RESULT_SECURITY"
@@ -495,6 +526,7 @@ jobs:
             echo ""
             echo "| Job | In scope | Result |"
             echo "|:---|:---:|:---|"
+            echo "| Generated files | \`${{ github.event_name == 'pull_request' }}\` | \`${{ needs.generated-files.result }}\` |"
             echo "| Validate labs | \`${{ needs.detect-changes.outputs.run_validate }}\` | \`${{ needs.validate.result }}\` |"
             echo "| Prove duck-cross L0-L6 | \`${{ needs.detect-changes.outputs.run_reference }}\` | \`${{ needs.reference-lab.result }}\` |"
             echo "| Security scan | \`${{ needs.detect-changes.outputs.run_security }}\` | \`${{ needs.security.result }}\` |"

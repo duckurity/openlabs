@@ -12,7 +12,7 @@ SCRIPT = REPO_ROOT / "scripts" / "lab_triage_inventory.py"
 
 
 def main() -> int:
-    # Page freshness belongs to sync_generated.py, which runs strictly on main.
+    # Page freshness belongs to sync_generated.py, which checks the refresh pull request.
     result = subprocess.run(
         [
             sys.executable,

@@ -53,7 +53,7 @@ def main() -> int:
         print("m2_tier1_hosted_evidence: missing second start proof")
         failures += 1
 
-    # Page freshness belongs to sync_generated.py, which runs strictly on main.
+    # Page freshness belongs to sync_generated.py, which checks the refresh pull request.
     result = subprocess.run(
         [
             sys.executable,

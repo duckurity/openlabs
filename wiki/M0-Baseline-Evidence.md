@@ -94,10 +94,22 @@ Directories inventoried: **30**. Uncatalogued: **5**.
 
 Run these from a clean checkout when reproducing **CI required** scope on `main`.
 
-### Validate labs
+### Generated files (lab pull request)
+
+```bash
+python3 scripts/sync_generated.py --submitted upstream/main
+```
+
+### Generated files (refresh pull request)
 
 ```bash
 python3 scripts/sync_generated.py --check
+```
+
+### Validate labs
+
+```bash
+python3 scripts/sync_generated.py --write
 python3 scripts/validate.py
 python3 scripts/test_m2.py
 python3 scripts/test_contract.py
@@ -135,7 +147,7 @@ python3 scripts/score_lab.py --min 70 --json score-report.json
 ### Content contracts
 
 ```bash
-python3 scripts/sync_generated.py --check
+python3 scripts/sync_generated.py --write
 pnpm install --frozen-lockfile
 pnpm exec contentbit doctor --strict-seo
 ```

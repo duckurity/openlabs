@@ -159,9 +159,17 @@ def triage_blockers() -> dict:
 def local_ci_commands() -> list[dict]:
     return [
         {
+            "ci_job": "Generated files (lab pull request)",
+            "commands": ["python3 scripts/sync_generated.py --submitted upstream/main"],
+        },
+        {
+            "ci_job": "Generated files (refresh pull request)",
+            "commands": ["python3 scripts/sync_generated.py --check"],
+        },
+        {
             "ci_job": "Validate labs",
             "commands": [
-                "python3 scripts/sync_generated.py --check",
+                "python3 scripts/sync_generated.py --write",
                 "python3 scripts/validate.py",
                 "python3 scripts/test_m2.py",
                 "python3 scripts/test_contract.py",
@@ -197,7 +205,7 @@ def local_ci_commands() -> list[dict]:
         {
             "ci_job": "Content contracts",
             "commands": [
-                "python3 scripts/sync_generated.py --check",
+                "python3 scripts/sync_generated.py --write",
                 "pnpm install --frozen-lockfile",
                 "pnpm exec contentbit doctor --strict-seo",
             ],
