@@ -26,7 +26,8 @@ pushes stop expensive work.
 
 ## When the full baseline runs
 
-`push` to `main` and `workflow_dispatch` always run every labs job.
+`push` to `main` and `workflow_dispatch` always run every labs job except
+**Generated files**, which only applies to pull requests.
 
 Pull requests always start the **labs** workflow and run **Detect change scope**
 first. Path filters in that job mark which expensive jobs run; **CI required**
@@ -39,13 +40,20 @@ M0 wiki check) on the PR but ran it on merge to `main`.
 
 ## Generated catalog files
 
-Pull requests run `python3 scripts/sync_generated.py --write` in the runner.
-This proves the generators accept the change without asking the branch to commit
-shared listings. `push` to `main` and the `chore/brand-refresh-auto` pull request
-run `--check`, so committed files must match `lab.yml`.
+The **Generated files** job runs on every pull request, whatever its paths, and
+**CI required** depends on it.
 
-After a lab merges, `main` stays red on this check until the refresh pull
-request from `brand.yml` merges.
+| Pull request | Command | Fails when |
+|:---|:---|:---|
+| Any other branch | `sync_generated.py --submitted HEAD^1` | a new lab has no page, a kept lab loses its page, or a lab change edits a shared file |
+| `chore/brand-refresh-auto` in this repository | `sync_generated.py --check` | a committed file does not match `lab.yml` |
+
+The job reads the files as submitted. **Validate labs** and **Content contracts**
+then run `--write` in their own checkouts, on pull requests and on `main`, to
+prove the generators accept every lab.
+
+After a lab merges, `main` stays green while its shared files are behind. The
+refresh pull request from `brand.yml` brings them up to date.
 
 ## Change-to-job matrix
 

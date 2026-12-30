@@ -33,7 +33,7 @@ verifies a player's flag against the stored SHA-256 hash.
 | `.github/assets/fonts/` | vendored Funnel Display cuts, SIL OFL 1.1 |
 | `wiki/` | GitHub wiki source: player, authoring, and review guides |
 | `app/`, `components/`, `content/`, `lib/`, `hooks/` | Next.js library site at the repo root, deployed to GitHub Pages |
-| `content/labs/` | generated from `labs/` by `prebuild`/`predev`; gitignored, never edited by hand |
+| `content/labs/` | generated from `labs/` by `prebuild`/`predev`; never edited by hand, each lab pull request commits its own page |
 | `app/styles/theming.css` | design tokens: palette, type, radius; edit here, never hardcode values in components |
 | `.github/workflows/site.yml` | syncs content, builds the site, and deploys to Pages on `main` |
 | `.github/workflows/labs.yml` | CI: validate, security, content, PDF; required check `CI required` |
@@ -103,7 +103,8 @@ python3 scripts/make_badges.py           # regenerate badges and chips
 python3 scripts/sync_catalog_public.py --write  # public catalog counts and listings
 python3 scripts/sync_catalog_public.py --check  # fail if generated catalog output is stale
 python3 scripts/sync_generated.py --write # regenerate every shared catalog file
-python3 scripts/sync_generated.py --check # strict check, as run on main
+python3 scripts/sync_generated.py --check # strict check, as run on the refresh pull request
+python3 scripts/sync_generated.py --submitted upstream/main # lab pull request check
 python3 scripts/test_sync_generated.py    # generated-file ownership contract
 python3 scripts/make_lab_pdf.py --all --strict   # rebuild every lab sheet pdf
 python3 scripts/sync_wiki.py bump        # hash-stamp asset refs (?v=)
