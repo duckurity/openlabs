@@ -1,3 +1,7 @@
+import { execFile } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { relative, sep } from 'node:path'
+import { promisify } from 'node:util'
 import lastModified from 'fumadocs-mdx/plugins/last-modified'
 import rehypePrettyCode from 'rehype-pretty-code'
 import { z } from 'zod'
@@ -49,6 +53,35 @@ export const docs = defineDocs({
   },
 })
 
+function documentDates() {
+  const catalog = process.env.OPENLABS_SITE_CATALOG
+  if (!catalog) return lastModified()
+
+  const runGit = promisify(execFile)
+  let dates: Record<string, string> | undefined
+  return lastModified({
+    async versionControl(file) {
+      if (!dates) {
+        const state = JSON.parse(readFileSync('.openlabs/site-catalog.json', 'utf8'))
+        if (state.digest !== process.env.OPENLABS_SITE_CATALOG_SHA256) {
+          throw new Error('Site catalog changed. Run pnpm sync:labs with the new pin.')
+        }
+        dates = state.dates as Record<string, string>
+      }
+      const path = relative(process.cwd(), file).split(sep).join('/')
+      const published = dates[path]
+      if (published) return new Date(published)
+
+      try {
+        const { stdout } = await runGit('git', ['log', '-1', '--format=%aI', '--', path])
+        return stdout.trim() ? new Date(stdout.trim()) : null
+      } catch {
+        return null
+      }
+    },
+  })
+}
+
 export default defineConfig({
   mdxOptions: {
     rehypePlugins: (plugins) => {
@@ -72,5 +105,5 @@ export default defineConfig({
       return plugins
     },
   },
-  plugins: [lastModified()],
+  plugins: [documentDates()],
 })

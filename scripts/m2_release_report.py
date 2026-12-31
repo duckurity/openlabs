@@ -52,19 +52,6 @@ def escape_cell(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
 
 
-def wiki_content_for_check(text: str) -> str:
-    kept: list[str] = []
-    for line in text.splitlines():
-        if line.startswith("Reviewed on `"):
-            continue
-        if line.startswith("| Reviewed commit |"):
-            continue
-        if line.startswith("| Release evidence commit |"):
-            continue
-        kept.append(line)
-    return "\n".join(kept).rstrip() + "\n"
-
-
 def validate_hosted_evidence(fixture: dict, hosted: dict) -> list[str]:
     errors: list[str] = []
     url = fixture.get("hosted_ci_run_url")
@@ -140,8 +127,9 @@ def render_wiki(report: dict) -> str:
         "Completion record for milestone **M2 - One-command lab lifecycle** and "
         "[#133 M2-10](https://github.com/duckurity/openlabs/issues/133).",
         "",
-        f"Reviewed on `{report['reviewed_on']}`. Regenerate with "
-        "`python3 scripts/m2_release_report.py --write-wiki wiki/M2-Release-Evidence.md`.",
+        "Regenerate with "
+        "`python3 scripts/m2_release_report.py --write-wiki wiki/M2-Release-Evidence.md`. "
+        "Write `--json` when you need the reviewed git commit and date.",
         "",
         "## Release markers",
         "",
@@ -150,7 +138,6 @@ def render_wiki(report: dict) -> str:
         f"| CLI version | `{report['cli_version']}` |",
         f"| Command envelope | `{report['envelope_version']}` |",
         f"| Lab contract | `{report['lab_contract_version']}` |",
-        f"| Reviewed commit | `{report['reviewed_commit'][:12]}` |",
         f"| Release evidence commit | `{report['release_evidence_commit'][:12]}` |",
         "",
         "## Supported manifest",
@@ -228,8 +215,6 @@ def render_wiki(report: dict) -> str:
         ]
     )
     for item in fixture["known_limitations"]:
-        # Counts that change whenever a lab lands come from the catalog, not the fixture.
-        item = item.replace("{experimental_count}", str(cat["experimental_count"]))
         lines.append(f"- {item}")
 
     lines.extend(["", "## Deferred work", ""])
@@ -307,7 +292,7 @@ def main() -> int:
         if args.wiki:
             expected = render_wiki(report)
             actual = args.wiki.read_text(encoding="utf-8") if args.wiki.is_file() else ""
-            if wiki_content_for_check(actual) != wiki_content_for_check(expected):
+            if actual != expected:
                 print(
                     f"wiki stale: regenerate with --write-wiki {args.wiki}",
                     file=sys.stderr,

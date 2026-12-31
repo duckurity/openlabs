@@ -12,14 +12,12 @@ SCRIPT = REPO_ROOT / "scripts" / "lab_triage_inventory.py"
 
 
 def main() -> int:
-    wiki = REPO_ROOT / "wiki" / "Lab-Triage-Inventory.md"
+    # Page freshness belongs to sync_generated.py, which checks the refresh pull request.
     result = subprocess.run(
         [
             sys.executable,
             str(SCRIPT),
             "--check",
-            "--wiki",
-            str(wiki),
         ],
         cwd=REPO_ROOT,
         capture_output=True,

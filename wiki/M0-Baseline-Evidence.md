@@ -2,12 +2,12 @@
 
 Auditable M0 completion record for [#72](https://github.com/duckurity/openlabs/issues/72) (M0-09). Use it before enabling branch protection on `main`. Depends on [#71](https://github.com/duckurity/openlabs/issues/71) (**CI required**).
 
-Reviewed on `2026-12-28`. Regenerate with `python3 scripts/baseline_report.py --write-wiki wiki/M0-Baseline-Evidence.md`. Write `--json` when you need the reviewed git commit and full inventory snapshot.
+Regenerate with `python3 scripts/baseline_report.py --write-wiki wiki/M0-Baseline-Evidence.md`. Write `--json` when you need the reviewed git commit and full inventory snapshot.
 
 ## Catalog manifest
 
 - Supported: **1**
-- Experimental: **25**
+- Experimental: **24**
 - Invalid status: **0**
 - Uncatalogued directories: **5**
 
@@ -66,7 +66,6 @@ Run the script locally or read CI artifacts; this report does not start containe
 - `labs/web/fieldops-360` (validates)
 - `labs/web/firmdrama` (validates)
 - `labs/web/invoiceportal` (validates)
-- `labs/web/last-reel` (validates)
 - `labs/web/nexora-platform` (validates)
 - `labs/web/shopvault` (validates)
 - `labs/web/shopx-dep-confusion` (validates)
@@ -79,7 +78,7 @@ Run the script locally or read CI artifacts; this report does not start containe
 
 ### Triage follow-ups (from M0-05)
 
-Directories inventoried: **31**. Uncatalogued: **5**.
+Directories inventoried: **30**. Uncatalogued: **5**.
 
 - M0-05 follow-up: rename and catalog Sayed Khashana REST IDOR lab
 - M0-05 follow-up: compose and lab.yml for duckcorp-savegame or approved removal
@@ -95,9 +94,22 @@ Directories inventoried: **31**. Uncatalogued: **5**.
 
 Run these from a clean checkout when reproducing **CI required** scope on `main`.
 
+### Generated files (lab pull request)
+
+```bash
+python3 scripts/sync_generated.py --submitted upstream/main
+```
+
+### Generated files (refresh pull request)
+
+```bash
+python3 scripts/sync_generated.py --check
+```
+
 ### Validate labs
 
 ```bash
+python3 scripts/sync_generated.py --write
 python3 scripts/validate.py
 python3 scripts/test_m2.py
 python3 scripts/test_contract.py
@@ -107,7 +119,8 @@ python3 scripts/test_lab_triage_inventory.py
 python3 scripts/test_sync_catalog_public.py
 python3 scripts/test_ci_routing_matrix.py
 python3 scripts/test_baseline_report.py
-python3 scripts/baseline_report.py --check
+python3 scripts/test_sync_generated.py
+python3 scripts/test_lab_author_metadata.py
 ```
 
 ### Validate compose files (when in scope)
@@ -134,8 +147,7 @@ python3 scripts/score_lab.py --min 70 --json score-report.json
 ### Content contracts
 
 ```bash
-python3 scripts/sync_catalog_public.py --check
-python3 scripts/sync_site_content.py
+python3 scripts/sync_generated.py --write
 pnpm install --frozen-lockfile
 pnpm exec contentbit doctor --strict-seo
 ```
