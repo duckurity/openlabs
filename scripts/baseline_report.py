@@ -159,8 +159,17 @@ def triage_blockers() -> dict:
 def local_ci_commands() -> list[dict]:
     return [
         {
+            "ci_job": "Generated files (lab pull request)",
+            "commands": ["python3 scripts/sync_generated.py --submitted upstream/main"],
+        },
+        {
+            "ci_job": "Generated files (refresh pull request)",
+            "commands": ["python3 scripts/sync_generated.py --check"],
+        },
+        {
             "ci_job": "Validate labs",
             "commands": [
+                "python3 scripts/sync_generated.py --write",
                 "python3 scripts/validate.py",
                 "python3 scripts/test_m2.py",
                 "python3 scripts/test_contract.py",
@@ -170,7 +179,8 @@ def local_ci_commands() -> list[dict]:
                 "python3 scripts/test_sync_catalog_public.py",
                 "python3 scripts/test_ci_routing_matrix.py",
                 "python3 scripts/test_baseline_report.py",
-                "python3 scripts/baseline_report.py --check",
+                "python3 scripts/test_sync_generated.py",
+                "python3 scripts/test_lab_author_metadata.py",
             ],
         },
         {
@@ -195,8 +205,7 @@ def local_ci_commands() -> list[dict]:
         {
             "ci_job": "Content contracts",
             "commands": [
-                "python3 scripts/sync_catalog_public.py --check",
-                "python3 scripts/sync_site_content.py",
+                "python3 scripts/sync_generated.py --write",
                 "pnpm install --frozen-lockfile",
                 "pnpm exec contentbit doctor --strict-seo",
             ],
@@ -265,22 +274,6 @@ def escape_cell(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
 
 
-def wiki_content_for_check(text: str) -> str:
-    """Compare wiki bodies without the rolling reviewed-on line.
-
-    That line follows ``HEAD`` commit date and drifts on every merge to ``main``
-    even when the catalog manifest is unchanged, which breaks CI after deps-only
-    merges. Regenerate the full page with ``--write-wiki`` when inventory data
-    changes.
-    """
-    kept: list[str] = []
-    for line in text.splitlines():
-        if line.startswith("Reviewed on `"):
-            continue
-        kept.append(line)
-    return "\n".join(kept).rstrip() + "\n"
-
-
 def render_wiki(report: dict) -> str:
     cat = report["catalog"]
     lines = [
@@ -291,7 +284,7 @@ def render_wiki(report: dict) -> str:
         "Use it before enabling branch protection on `main`. Depends on "
         "[#71](https://github.com/duckurity/openlabs/issues/71) (**CI required**).",
         "",
-        f"Reviewed on `{report['reviewed_on']}`. Regenerate with "
+        "Regenerate with "
         "`python3 scripts/baseline_report.py --write-wiki wiki/M0-Baseline-Evidence.md`. "
         "Write `--json` when you need the reviewed git commit and full inventory snapshot.",
         "",
@@ -494,7 +487,7 @@ def main() -> int:
         if args.wiki:
             expected = render_wiki(report)
             actual = args.wiki.read_text(encoding="utf-8") if args.wiki.is_file() else ""
-            if wiki_content_for_check(actual) != wiki_content_for_check(expected):
+            if actual != expected:
                 print(
                     f"wiki stale: regenerate with --write-wiki {args.wiki}",
                     file=sys.stderr,

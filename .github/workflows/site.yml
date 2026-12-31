@@ -13,6 +13,8 @@ on:
       - "labs/**/lab.yml"
       - "labs/**/README.md"
       - "scripts/sync_site_content.py"
+      - "scripts/prepare_site.py"
+      - "scripts/site_catalog_input.py"
       - "scripts/make_og_images.py"
       - "scripts/make_shapes.py"
       - "package.json"
@@ -82,4 +84,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

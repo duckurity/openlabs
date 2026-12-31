@@ -14,4 +14,6 @@
 - [ ] No plaintext flag in `lab.yml`, in the lab `README.md`, or outside the lab directory
 - [ ] Base images pinned to full version tags, no runtime network dependencies
 - [ ] One documented host port, stated in the brief
+- [ ] A new lab includes its page, `content/labs/<lab-name>.mdx`
+- [ ] No shared generated files in the diff (see Generated files in `CONTRIBUTING.md`)
 - [ ] Conventional commit title (`type(scope): description`)
