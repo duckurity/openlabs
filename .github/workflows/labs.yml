@@ -131,11 +131,6 @@ jobs:
               - 'contentbit.seo.config.ts'
               - 'package.json'
               - 'pnpm-lock.yaml'
-              - 'scripts/prepare_site.py'
-              - 'scripts/publish_site_catalog.py'
-              - 'scripts/site_catalog_input.py'
-              - 'scripts/test_publish_site_catalog.py'
-              - 'scripts/test_site_catalog_input.py'
               - 'scripts/sync_site_content.py'
               - 'scripts/sync_catalog_public.py'
               - 'scripts/sync_generated.py'
@@ -433,11 +428,6 @@ jobs:
         run: |
           python3 scripts/sync_generated.py --write
           python3 scripts/test_lab_author_metadata.py
-
-      - name: Test site catalog publication and import
-        run: |
-          python3 scripts/test_publish_site_catalog.py
-          python3 scripts/test_site_catalog_input.py
 
       - name: Check strict SEO contracts
         run: pnpm exec contentbit doctor --strict-seo
