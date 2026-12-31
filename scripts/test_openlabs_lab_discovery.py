@@ -15,6 +15,7 @@ SCRIPTS = REPO_ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 from cli_contract import validate_envelope  # noqa: E402
+from lab_inventory import lab_status  # noqa: E402
 from openlabs_cli.lab_discovery import (  # noqa: E402
     LabSelectionError,
     ResolvedLab,
@@ -81,12 +82,21 @@ def _mini_repo(tmp: Path) -> Path:
     return tmp
 
 
+def _expected_counts() -> dict[str, int]:
+    """Count labs through the CLI discovery helpers, so a new lab needs no edit here."""
+    statuses = [lab_status(lab) for lab in discover_catalog_labs(REPO_ROOT)]
+    return {name: statuses.count(name) for name in ("supported", "experimental")}
+
+
 def test_list_json_baseline_counts() -> None:
     code, out, _err = _run(["--json", "lab", "list"])
     assert code == 0
     payload = _json(out, label="list.json")
     assert payload["data"]["action"] == "list"
-    assert payload["data"]["counts"] == {"supported": 1, "experimental": 25}
+    expected = _expected_counts()
+    assert expected["experimental"] > 0
+    assert payload["data"]["counts"] == expected
+    assert len(payload["data"]["experimental"]) == expected["experimental"]
     supported = payload["data"]["supported"]
     assert len(supported) == 1
     assert supported[0]["slug"] == "duck-cross"
@@ -101,7 +111,7 @@ def test_list_human_sections() -> None:
     assert code == 0
     assert err == ""
     assert "supported (1):" in out
-    assert "experimental (25):" in out
+    assert f"experimental ({_expected_counts()['experimental']}):" in out
     assert "duck-cross" in out
 
 
