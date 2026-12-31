@@ -10,7 +10,7 @@
     "build": "next build",
     "start": "next start",
     "postinstall": "fumadocs-mdx",
-    "sync:labs": "python3 scripts/sync_site_content.py && python3 scripts/make_shapes.py",
+    "sync:labs": "python3 scripts/prepare_site.py",
     "prebuild": "pnpm sync:labs && python3 scripts/make_og_images.py && fumadocs-mdx",
     "predev": "pnpm sync:labs && python3 scripts/make_og_images.py && fumadocs-mdx",
     "check": "tsc --noEmit",
