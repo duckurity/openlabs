@@ -42,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: dorny/paths-filter@de90cc6fb38fc0963ad72b210f1f284cd68cea36 # v3.0.2
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         if: github.event_name == 'pull_request'
         id: filter
         with:
@@ -98,6 +98,12 @@ jobs:
               - 'scripts/test_lab_triage*.py'
               - 'scripts/test_sync_catalog*.py'
               - 'scripts/test_baseline_report.py'
+              - 'scripts/sync_generated.py'
+              - 'scripts/test_sync_generated.py'
+              - 'CONTRIBUTING.md'
+              - 'scripts/m2_release_report.py'
+              - 'scripts/test_m2_release_report.py'
+              - '.github/workflows/brand.yml'
               - 'scripts/ci_routing.py'
               - 'scripts/baseline_report.py'
               - 'scripts/fixtures/**'
@@ -127,6 +133,7 @@ jobs:
               - 'pnpm-lock.yaml'
               - 'scripts/sync_site_content.py'
               - 'scripts/sync_catalog_public.py'
+              - 'scripts/sync_generated.py'
               - 'scripts/openlabs_contract.py'
               - 'scripts/contract_schema.py'
               - 'contracts/tracks.json'
@@ -210,6 +217,34 @@ jobs:
             echo "- Build lab sheets: \`${{ steps.scope.outputs.run_pdf }}\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
+  # Runs on every pull request, whatever its paths. The other jobs regenerate the
+  # shared files, so only this one sees them as submitted.
+  generated-files:
+    name: Generated files
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # brand.yml pushes this branch here. A fork that reuses the name gets the lab check.
+      REFRESH_PR: ${{ github.head_ref == 'chore/brand-refresh-auto' && github.event.pull_request.head.repo.full_name == github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      # The checkout is the merge commit, so its first parent is the base branch.
+      - name: Check submitted files
+        if: env.REFRESH_PR != 'true'
+        run: python3 scripts/sync_generated.py --submitted HEAD^1
+
+      - name: Check refreshed files
+        if: env.REFRESH_PR == 'true'
+        run: python3 scripts/sync_generated.py --check
+
   validate:
     name: Validate labs
     needs: detect-changes
@@ -218,10 +253,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+
+      - name: Sync generated catalog files
+        run: python3 scripts/sync_generated.py --write
 
       - name: Validate lab structure and metadata
         run: |
@@ -232,8 +272,8 @@ jobs:
           python3 scripts/test_lab_triage_inventory.py
           python3 scripts/test_sync_catalog_public.py
           python3 scripts/test_baseline_report.py
+          python3 scripts/test_sync_generated.py
           python3 scripts/test_lab_author_metadata.py
-          python3 scripts/baseline_report.py --check --wiki wiki/M0-Baseline-Evidence.md
 
       - name: Validate compose files
         if: needs.detect-changes.outputs.run_compose == 'true'
@@ -384,12 +424,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Regenerate lab pages
-        env:
-          OPENLABS_SYNC_HERMETIC: "1"
+      - name: Sync generated catalog files
         run: |
-          python3 scripts/sync_catalog_public.py --check
-          python3 scripts/sync_site_content.py --check
+          python3 scripts/sync_generated.py --write
           python3 scripts/test_lab_author_metadata.py
 
       - name: Check strict SEO contracts
@@ -426,23 +463,28 @@ jobs:
     name: CI required
     needs:
       - detect-changes
+      - generated-files
       - validate
       - reference-lab
       - security
       - content
       - pdf
-    if: always() && needs.detect-changes.result == 'success'
+    # Always report: GitHub counts a skipped required check as passing.
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Aggregate required results
         shell: bash
         env:
+          RESULT_SCOPE: ${{ needs.detect-changes.result }}
+          RUN_GENERATED: ${{ github.event_name == 'pull_request' }}
           RUN_VALIDATE: ${{ needs.detect-changes.outputs.run_validate }}
           RUN_REFERENCE: ${{ needs.detect-changes.outputs.run_reference }}
           RUN_SECURITY: ${{ needs.detect-changes.outputs.run_security }}
           RUN_CONTENT: ${{ needs.detect-changes.outputs.run_content }}
           RUN_PDF: ${{ needs.detect-changes.outputs.run_pdf }}
+          RESULT_GENERATED: ${{ needs.generated-files.result }}
           RESULT_VALIDATE: ${{ needs.validate.result }}
           RESULT_REFERENCE: ${{ needs.reference-lab.result }}
           RESULT_SECURITY: ${{ needs.security.result }}
@@ -464,6 +506,8 @@ jobs:
             echo "${name}: required but finished with ${result}" >&2
             fail=1
           }
+          check "Detect change scope" "true" "$RESULT_SCOPE"
+          check "Generated files" "$RUN_GENERATED" "$RESULT_GENERATED"
           check "Validate labs" "$RUN_VALIDATE" "$RESULT_VALIDATE"
           check "Prove duck-cross L0-L6" "$RUN_REFERENCE" "$RESULT_REFERENCE"
           check "Security scan" "$RUN_SECURITY" "$RESULT_SECURITY"
@@ -482,6 +526,7 @@ jobs:
             echo ""
             echo "| Job | In scope | Result |"
             echo "|:---|:---:|:---|"
+            echo "| Generated files | \`${{ github.event_name == 'pull_request' }}\` | \`${{ needs.generated-files.result }}\` |"
             echo "| Validate labs | \`${{ needs.detect-changes.outputs.run_validate }}\` | \`${{ needs.validate.result }}\` |"
             echo "| Prove duck-cross L0-L6 | \`${{ needs.detect-changes.outputs.run_reference }}\` | \`${{ needs.reference-lab.result }}\` |"
             echo "| Security scan | \`${{ needs.detect-changes.outputs.run_security }}\` | \`${{ needs.security.result }}\` |"

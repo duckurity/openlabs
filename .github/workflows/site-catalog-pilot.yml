@@ -1,0 +1,83 @@
+name: Site catalog pilot
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/site-catalog-pilot.yml"
+      - ".npmrc"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "requirements-dev.txt"
+      - "next.config.ts"
+      - "source.config.ts"
+      - "app/(registry)/**"
+      - "app/sitemap.ts"
+      - "lib/source.ts"
+      - "lib/sitemap.ts"
+      - "contracts/lab.schema.json"
+      - "contracts/tracks.json"
+      - "content/labs/aegis-ctf.mdx"
+      - "content/labs/duck-cross.mdx"
+      - "content/labs/index.mdx"
+      - "labs/web/aegis-ctf/lab.yml"
+      - "labs/web/duck-cross/lab.yml"
+      - "public/labs-assets/aegis-ctf/**"
+      - "public/labs-assets/duck-cross/**"
+      - "public/shapes/aegis-ctf.svg"
+      - "public/shapes/duck-cross.svg"
+      - "scripts/prepare_site.py"
+      - "scripts/publish_site_catalog.py"
+      - "scripts/site_catalog_input.py"
+      - "scripts/sync_catalog_public.py"
+      - "scripts/sync_site_content.py"
+      - "scripts/make_og_images.py"
+      - "scripts/make_shapes.py"
+      - "scripts/test_publish_site_catalog.py"
+      - "scripts/test_site_catalog_input.py"
+      - "scripts/test_site_catalog_handoff.sh"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-catalog-pilot-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  catalog-handoff:
+    name: Verify site catalog handoff
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.4
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install the site image toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends librsvg2-bin
+          pip install -r requirements-dev.txt
+
+      - name: Test catalog publication and integrity
+        run: |
+          python3 scripts/test_publish_site_catalog.py
+          python3 scripts/test_site_catalog_input.py
+
+      - name: Build from the pilot catalog and verify rollback
+        run: bash scripts/test_site_catalog_handoff.sh
