@@ -19,6 +19,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+from collections.abc import Callable
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -50,17 +51,21 @@ def load_lab_meta(path: Path) -> dict[str, str]:
     return legacy_string_map(result.record)
 
 
-def read_port(track: str, name: str, readme: str) -> str:
+def read_port(readme: str, read_compose: Callable[[str], str | None]) -> str:
     match = PORT_RE.search(readme)
     if match:
         return match.group(1)
     for candidate in ("docker-compose.yml", "compose.yml"):
-        compose = LABS / track / name / candidate
-        if compose.exists():
-            found = COMPOSE_PORT_RE.search(compose.read_text(encoding="utf-8"))
+        compose = read_compose(candidate)
+        if compose is not None:
+            found = COMPOSE_PORT_RE.search(compose)
             if found:
                 return found.group(1)
     return "8080"
+
+
+def read_optional_text(path: Path) -> str | None:
+    return path.read_text(encoding="utf-8") if path.is_file() else None
 
 
 def humanize(name: str) -> str:
@@ -74,13 +79,16 @@ def parse_bracket_list(text: str) -> list[str]:
     return [item.strip() for item in text[1:-1].split(",") if item.strip()]
 
 
-def technique_title(slug: str) -> str | None:
-    """Title of a technique page, or None when the page does not exist."""
-    path = ROOT / "content" / "technique" / f"{slug}.mdx"
-    if not path.is_file():
-        return None
-    match = re.search(r"^title:\s*(.+)$", path.read_text(encoding="utf-8"), re.MULTILINE)
-    return match.group(1).strip() if match else humanize(slug)
+def lab_techniques(
+    slugs: list[str], read_page: Callable[[str], str | None]
+) -> list[tuple[str, str]]:
+    techniques = []
+    for slug in slugs:
+        page = read_page(slug)
+        if page is not None:
+            match = re.search(r"^title:\s*(.+)$", page, re.MULTILINE)
+            techniques.append((slug, match.group(1).strip() if match else humanize(slug)))
+    return techniques
 
 
 def strip_h1(readme: str) -> str:
@@ -100,31 +108,33 @@ MARKDOWN_IMAGE_RE = re.compile(r"!\[([^\]]*)\]\(([^)]+)\)")
 ASSET_URL = "/labs-assets"
 
 
-def rewrite_lab_images(readme: str, lab_dir: Path, lab_name: str) -> str:
-    """Rewrite image srcs that live inside the lab to site assets.
-
-    Lab READMEs reference their own files with relative paths so they
-    render on GitHub. Those relative paths break once the body is copied
-    into content/labs/, so copy the referenced file under public/ and
-    point the generated MDX at that URL. Untouched (http/https or
-    root-absolute) srcs pass through.
-    """
-
+def rewrite_lab_image_links(
+    readme: str, lab_name: str, resolve_asset: Callable[[str], str | None]
+) -> str:
+    """Point relative lab images at their published URLs."""
     def repl(match: re.Match) -> str:
         alt, src = match.group(1), match.group(2).strip()
         if src.startswith(("http://", "https://", "/", "#", "mailto:")):
             return match.group(0)
+        rel = resolve_asset(src)
+        return f"![{alt}]({ASSET_URL}/{lab_name}/{rel})" if rel else match.group(0)
+
+    return MARKDOWN_IMAGE_RE.sub(repl, readme)
+
+
+def rewrite_lab_images(readme: str, lab_dir: Path, lab_name: str) -> str:
+    def copy_asset(src: str) -> str | None:
         candidate = (lab_dir / src).resolve()
         if not candidate.is_file() or lab_dir.resolve() not in candidate.parents:
-            return match.group(0)
+            return None
         rel = candidate.relative_to(lab_dir)
         dest = PUBLIC / "labs-assets" / lab_name / rel
         if not dest.exists() or dest.read_bytes() != candidate.read_bytes():
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(candidate, dest)
-        return f"![{alt}]({ASSET_URL}/{lab_name}/{rel.as_posix()})"
+        return rel.as_posix()
 
-    return MARKDOWN_IMAGE_RE.sub(repl, readme)
+    return rewrite_lab_image_links(readme, lab_name, copy_asset)
 
 
 def repo_slug() -> str:
@@ -458,7 +468,7 @@ def sync() -> list[str]:
             if readme_path.exists()
             else ""
         )
-        port = read_port(track, meta.get("name", lab_yml.parent.name), readme)
+        port = read_port(readme, lambda name: read_optional_text(lab_yml.parent / name))
         meta.setdefault("name", lab_yml.parent.name)
         meta.setdefault("track", track)
         out_path = OUT / f'{meta["name"]}.mdx'
@@ -466,11 +476,10 @@ def sync() -> list[str]:
         author, verifier = github_people(lab_yml.parent)
         author.update(verifier)
         score = score_lab(lab_yml.parent)
-        techniques = [
-            (slug, title)
-            for slug in parse_bracket_list(meta.get("techniques", ""))
-            if (title := technique_title(slug)) is not None
-        ]
+        techniques = lab_techniques(
+            parse_bracket_list(meta.get("techniques", "")),
+            lambda slug: read_optional_text(CONTENT / "technique" / f"{slug}.mdx"),
+        )
         content = render_mdx(meta, readme, port, verified, author, techniques, score)
         if not out_path.exists() or out_path.read_text(encoding="utf-8") != content:
             out_path.write_text(content, encoding="utf-8")

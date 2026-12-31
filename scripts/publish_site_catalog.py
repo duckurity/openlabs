@@ -9,13 +9,27 @@ from __future__ import annotations
 
 import argparse
 import json
+import posixpath
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from openlabs_contract import format_validate_error, parse_lab_yml_text
+from openlabs_contract import (
+    LabMetadataRecord,
+    format_validate_error,
+    legacy_string_map,
+    parse_lab_yml_text,
+)
 from site_catalog_input import allowed_asset, digest, load_catalog
+from sync_site_content import (
+    FRONTMATTER_RE,
+    lab_techniques,
+    read_port,
+    render_mdx,
+    rewrite_lab_image_links,
+)
 from tracks import TRACK_SLUG_RE, TRACK_SLUG_SET
 from validate import FLAG_PLAINTEXT_RE
 
@@ -33,6 +47,51 @@ def lab_identity(value: str) -> tuple[str, str]:
     return track, slug
 
 
+def source_content(page: str) -> tuple[list[str], str]:
+    """Exclude reviewed attribution and scoring fields from the source check."""
+    normalized = page.replace("\r\n", "\n")
+    frontmatter = FRONTMATTER_RE.match(normalized)
+    if not frontmatter:
+        raise ValueError("generated site page is missing frontmatter")
+    fields = [
+        line for line in frontmatter.group(1).splitlines()
+        if line.split(":", 1)[0] not in {"verified", "score", "score_grade"}
+        and not line.startswith(("author_", "verifier_"))
+    ]
+    return fields, normalized[frontmatter.end():]
+
+
+def check_page_sources(
+    lab: LabMetadataRecord, page: str, document: bytes,
+    blobs: dict[str, str], read_blob: Callable[[str], bytes],
+) -> None:
+    source = f"labs/{lab.track}/{lab.name}"
+
+    def read_text(path: str) -> str | None:
+        return read_blob(path).decode() if path in blobs else None
+
+    def resolve_image(src: str) -> str | None:
+        rel = posixpath.normpath(src)
+        original = f"{source}/{rel}"
+        if original not in blobs:
+            return None
+        asset = f"public/labs-assets/{lab.name}/{rel}"
+        if not allowed_asset(asset, lab.name) or blobs.get(asset) != blobs[original]:
+            raise ValueError(f"{page}: missing or stale published image {asset}")
+        return rel
+
+    readme = rewrite_lab_image_links(read_blob(f"{source}/README.md").decode(), lab.name, resolve_image)
+    port = read_port(readme, lambda name: read_text(f"{source}/{name}"))
+    techniques = lab_techniques(
+        list(lab.techniques), lambda slug: read_text(f"content/technique/{slug}.mdx")
+    )
+    expected = render_mdx(
+        legacy_string_map(lab), readme, port, False, {}, techniques, {"score": 0, "grade": ""}
+    )
+    if source_content(document.decode()) != source_content(expected):
+        raise ValueError(f"{page}: stale generated page; regenerate it from the lab source before publishing")
+
+
 def publish(repo: Path, ref: str, selected: list[str], output: Path) -> str:
     identities = sorted(lab_identity(lab) for lab in selected)
     slugs = {slug for _, slug in identities}
@@ -43,9 +102,9 @@ def publish(repo: Path, ref: str, selected: list[str], output: Path) -> str:
 
     revision = git(repo, "rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}").decode().strip()
     recorded_at = git(repo, "show", "-s", "--format=%cI", revision).decode().strip()
-    paths = ["content/labs", "public/shapes", "public/labs-assets"]
+    paths = ["content/labs", "content/technique", "public/shapes", "public/labs-assets"]
     for track, slug in identities:
-        paths.append(f"labs/{track}/{slug}/lab.yml")
+        paths.append(f"labs/{track}/{slug}")
     tree = git(repo, "ls-tree", "-rz", revision, "--", *paths).decode()
     blobs = {}
     for line in tree.split("\0"):
@@ -76,13 +135,15 @@ def publish(repo: Path, ref: str, selected: list[str], output: Path) -> str:
                 raise ValueError(f"{path}/lab.yml does not match its track and slug")
 
             page = f"content/labs/{slug}.mdx"
+            page_content = read_blob(page)
+            check_page_sources(lab, page, page_content, blobs, read_blob)
             shape = f"public/shapes/{slug}.svg"
             assets = sorted(name for name in blobs if allowed_asset(name, slug))
             if shape not in assets:
                 raise ValueError(f"missing published lab shape: {shape}")
             checksums = {}
             for name in [page, *assets]:
-                content = read_blob(name)
+                content = page_content if name == page else read_blob(name)
                 file = presentation / name
                 file.parent.mkdir(parents=True, exist_ok=True)
                 file.write_bytes(content)

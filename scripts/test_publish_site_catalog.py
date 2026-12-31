@@ -10,11 +10,14 @@ from pathlib import Path
 
 from publish_site_catalog import publish
 from site_catalog_input import INDEX, digest, import_catalog, load_catalog
+from sync_site_content import render_mdx
 
 PAGE = "content/labs/example.mdx"
 SHAPE = "public/shapes/example.svg"
 ALT_ASSET = "public/labs-assets/example/overview.svg"
 SOURCE = "labs/web/example/lab.yml"
+README = "labs/web/example/README.md"
+SOURCE_ASSET = "labs/web/example/overview.svg"
 DESCRIPTION = "A catalog publishing fixture."
 
 
@@ -36,7 +39,21 @@ class PublishSiteCatalogTests(unittest.TestCase):
             "status: supported\n"
             "techniques: []\n"
         ))
-        self.put(PAGE, "---\ntitle: Example\n---\n\nPublished lab page.\n")
+        brief = "# Example\n\nPublished lab page.\n\n![Overview](overview.svg)\n"
+        self.put(README, brief)
+        self.put(SOURCE_ASSET, "<svg />\n")
+        self.put(PAGE, render_mdx(
+            {
+                "name": "example", "track": "web", "difficulty": "easy",
+                "description": DESCRIPTION, "status": "supported",
+            },
+            brief.replace("](overview.svg)", "](/labs-assets/example/overview.svg)"),
+            "8080",
+            True,
+            {"author_name": "example"},
+            [],
+            {"score": 100, "grade": "A"},
+        ))
         self.put(SHAPE, "<svg />\n")
         self.put(ALT_ASSET, "<svg />\n")
         self.put("labs/web/example/service.txt", "Example service text.\n")
@@ -95,6 +112,33 @@ class PublishSiteCatalogTests(unittest.TestCase):
         output = self.directory / "release"
         with self.assertRaisesRegex(ValueError, "missing regular file"):
             publish(self.repo, "main", ["web/absent"], output)
+        self.assertFalse(output.exists())
+
+    def test_rejects_stale_page_after_metadata_change(self) -> None:
+        self.put(SOURCE, (self.repo / SOURCE).read_text().replace("difficulty: easy", "difficulty: medium"))
+        self.git("add", SOURCE)
+        self.git("commit", "-qm", "Change lab difficulty")
+        output = self.directory / "release"
+        with self.assertRaisesRegex(ValueError, "stale generated page"):
+            publish(self.repo, "HEAD", ["web/example"], output)
+        self.assertFalse(output.exists())
+
+    def test_rejects_stale_page_after_brief_change(self) -> None:
+        self.put(README, (self.repo / README).read_text().replace("Published lab page.", "Revised lab brief."))
+        self.git("add", README)
+        self.git("commit", "-qm", "Update lab brief")
+        output = self.directory / "release"
+        with self.assertRaisesRegex(ValueError, "stale generated page"):
+            publish(self.repo, "HEAD", ["web/example"], output)
+        self.assertFalse(output.exists())
+
+    def test_rejects_stale_published_image(self) -> None:
+        self.put(SOURCE_ASSET, "<svg version='2.0' />\n")
+        self.git("add", SOURCE_ASSET)
+        self.git("commit", "-qm", "Update lab image")
+        output = self.directory / "release"
+        with self.assertRaisesRegex(ValueError, "missing or stale published image"):
+            publish(self.repo, "HEAD", ["web/example"], output)
         self.assertFalse(output.exists())
 
     def test_cannot_replace_a_release(self) -> None:
