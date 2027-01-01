@@ -8,6 +8,7 @@ on:
       - "labs/**"
       - "contracts/**"
       - "scripts/**"
+      - "openlabs"
       - "content/**"
       - "lib/tracks.ts"
       - "source.config.ts"
@@ -39,183 +40,24 @@ jobs:
       run_security: ${{ steps.scope.outputs.run_security }}
       run_content: ${{ steps.scope.outputs.run_content }}
       run_pdf: ${{ steps.scope.outputs.run_pdf }}
+      run_cli: ${{ steps.scope.outputs.run_cli }}
+      run_site: ${{ steps.scope.outputs.run_site }}
     steps:
       - uses: actions/checkout@v4
-
-      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
-        if: github.event_name == 'pull_request'
-        id: filter
         with:
-          filters: |
-            labs:
-              - 'labs/**'
-            lab_scripts:
-              - 'scripts/validate.py'
-              - 'scripts/validate_issue_forms.py'
-              - 'scripts/lab_*.py'
-              - 'scripts/catalog_public.py'
-              - 'scripts/sync_catalog_public.py'
-              - 'scripts/score_lab.py'
-              - 'scripts/prove_reference_lab.py'
-              - 'scripts/openlabs_contract.py'
-              - 'scripts/contract_schema.py'
-              - 'scripts/tracks.py'
-              - 'scripts/check.py'
-              - 'scripts/sync_site_content.py'
-              - 'scripts/make_lab_pdf.py'
-              - 'scripts/make_shapes.py'
-              - 'scripts/test_openlabs_contract.py'
-              - 'scripts/test_contract.py'
-              - 'scripts/test_contract_schema.py'
-              - 'scripts/test_track_registry.py'
-              - 'scripts/test_diagnostic_registry.py'
-              - 'scripts/test_cli_contract_fixtures.py'
-              - 'scripts/cli_contract.py'
-              - 'scripts/openlabs_cli/**'
-              - 'openlabs'
-              - 'scripts/test_openlabs_cli.py'
-              - 'scripts/test_openlabs_issue.py'
-              - 'scripts/test_openlabs_lab_discovery.py'
-              - 'scripts/test_openlabs_environment.py'
-              - 'scripts/test_openlabs_doctor.py'
-              - 'scripts/test_openlabs_state.py'
-              - 'scripts/test_openlabs_namespace.py'
-              - 'scripts/test_openlabs_port.py'
-              - 'scripts/test_openlabs_lab_setup.py'
-              - 'scripts/test_openlabs_lifecycle.py'
-              - 'scripts/test_openlabs_reset_safety.py'
-              - 'scripts/test_openlabs_verify.py'
-              - 'scripts/test_m2.py'
-              - 'scripts/test_run_m2_tier1_lifecycle.py'
-              - 'scripts/evidence_artifact.py'
-              - 'scripts/run_m2_tier1_lifecycle.py'
-              - 'scripts/diagnostic_registry.py'
-              - 'openlabs'
-              - 'contracts/cli-v1.md'
-              - 'contracts/**'
-              - 'scripts/test_validate*.py'
-              - 'scripts/test_status*.py'
-              - 'scripts/test_lab_triage*.py'
-              - 'scripts/test_sync_catalog*.py'
-              - 'scripts/test_baseline_report.py'
-              - 'scripts/sync_generated.py'
-              - 'scripts/test_sync_generated.py'
-              - 'CONTRIBUTING.md'
-              - 'scripts/m2_release_report.py'
-              - 'scripts/test_m2_release_report.py'
-              - '.github/workflows/brand.yml'
-              - 'scripts/ci_routing.py'
-              - 'scripts/baseline_report.py'
-              - 'scripts/fixtures/**'
-              - 'lib/tracks.ts'
-              - 'source.config.ts'
-              - '.github/ISSUE_TEMPLATE/lab-idea.yml'
-            workflow:
-              - '.github/workflows/labs.yml'
-            security_scripts:
-              - 'scripts/score_lab.py'
-              - 'scripts/validate.py'
-              - 'scripts/openlabs_contract.py'
-              - 'scripts/check.py'
-              - '.gitleaks.toml'
-            reference:
-              - 'openlabs'
-              - 'scripts/openlabs_cli/**'
-              - 'scripts/run_m2_tier1_lifecycle.py'
-              - 'scripts/prove_reference_lab.py'
-              - 'scripts/diagnostic_registry.py'
-              - 'labs/web/duck-cross/**'
-            content:
-              - 'content/**'
-              - 'contentbit.config.ts'
-              - 'contentbit.seo.config.ts'
-              - 'package.json'
-              - 'pnpm-lock.yaml'
-              - 'scripts/sync_site_content.py'
-              - 'scripts/sync_catalog_public.py'
-              - 'scripts/sync_generated.py'
-              - 'scripts/openlabs_contract.py'
-              - 'scripts/contract_schema.py'
-              - 'contracts/tracks.json'
-              - 'lib/tracks.ts'
-              - 'source.config.ts'
-            pdf:
-              - 'labs/**/README.md'
-              - 'labs/**/lab.yml'
-              - 'labs/**/*.pdf'
-              - 'scripts/make_lab_pdf.py'
-              - 'scripts/tracks.py'
-              - 'contracts/tracks.json'
-              - 'templates/labsheet.cls'
-            compose:
-              - 'labs/**/docker-compose.y*ml'
-              - 'labs/**/compose.y*ml'
-              - 'scripts/validate.py'
+          fetch-depth: 2
+          persist-credentials: false
 
       - id: scope
         name: Compute job scope
-        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
         run: |
-          set -euo pipefail
-          write_all() {
-            for key in validate compose reference security content pdf; do
-              echo "run_${key}=true" >> "$GITHUB_OUTPUT"
-            done
-          }
-          if [ "${{ github.event_name }}" != "pull_request" ]; then
-            write_all
-            echo "scope_note=full baseline run (${GITHUB_EVENT_NAME})" >> "$GITHUB_OUTPUT"
-            exit 0
+          if [ "$EVENT" = pull_request ]; then
+            python3 scripts/ci_routing.py scope --base HEAD^1
+          else
+            python3 scripts/ci_routing.py scope --full
           fi
-          if [ "${{ github.actor }}" = "dependabot[bot]" ]; then
-            write_all
-            echo "scope_note=full baseline run (dependabot pull request)" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          labs="${{ steps.filter.outputs.labs }}"
-          lab_scripts="${{ steps.filter.outputs.lab_scripts }}"
-          workflow="${{ steps.filter.outputs.workflow }}"
-          security_scripts="${{ steps.filter.outputs.security_scripts }}"
-          reference="${{ steps.filter.outputs.reference }}"
-          content="${{ steps.filter.outputs.content }}"
-          pdf="${{ steps.filter.outputs.pdf }}"
-          compose="${{ steps.filter.outputs.compose }}"
-          bool_or() {
-            for value in "$@"; do
-              if [ "$value" = "true" ]; then
-                echo true
-                return
-              fi
-            done
-            echo false
-          }
-          for key in validate compose reference security content pdf; do
-            case "$key" in
-              validate) value="$(bool_or "$labs" "$lab_scripts" "$workflow")" ;;
-              compose) value="$(bool_or "$labs" "$compose" "$workflow")" ;;
-              reference) value="$(bool_or "$reference" "$workflow")" ;;
-              security) value="$(bool_or "$labs" "$security_scripts" "$workflow")" ;;
-              content) value="$(bool_or "$content" "$workflow")" ;;
-              pdf) value="$(bool_or "$pdf" "$workflow")" ;;
-            esac
-            echo "run_${key}=${value}" >> "$GITHUB_OUTPUT"
-          done
-          echo "scope_note=path filter on pull request" >> "$GITHUB_OUTPUT"
-
-      - name: Write scope summary
-        shell: bash
-        run: |
-          {
-            echo "## Labs workflow scope"
-            echo ""
-            echo "- Note: ${{ steps.scope.outputs.scope_note }}"
-            echo "- Validate labs: \`${{ steps.scope.outputs.run_validate }}\`"
-            echo "- Compose validate: \`${{ steps.scope.outputs.run_compose }}\`"
-            echo "- Prove duck-cross: \`${{ steps.scope.outputs.run_reference }}\`"
-            echo "- Security scan: \`${{ steps.scope.outputs.run_security }}\`"
-            echo "- Content contracts: \`${{ steps.scope.outputs.run_content }}\`"
-            echo "- Build lab sheets: \`${{ steps.scope.outputs.run_pdf }}\`"
-          } >> "$GITHUB_STEP_SUMMARY"
 
   # Runs on every pull request, whatever its paths. The other jobs regenerate the
   # shared files, so only this one sees them as submitted.
@@ -459,6 +301,27 @@ jobs:
       - name: Build every lab sheet with strict layout checks
         run: python3 scripts/make_lab_pdf.py --all --strict
 
+  cli:
+    name: Test CLI compatibility
+    needs: detect-changes
+    if: needs.detect-changes.outputs.run_cli == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python3 scripts/test_m2.py
+
+  site:
+    name: Verify production site
+    needs: detect-changes
+    if: github.event_name == 'pull_request' && needs.detect-changes.outputs.run_site == 'true'
+    uses: ./.github/workflows/site-build.yml
+
   ci-required:
     name: CI required
     needs:
@@ -469,67 +332,18 @@ jobs:
       - security
       - content
       - pdf
-    # Always report: GitHub counts a skipped required check as passing.
+      - cli
+      - site
+    # GitHub counts a skipped required check as passing.
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Aggregate required results
-        shell: bash
         env:
-          RESULT_SCOPE: ${{ needs.detect-changes.result }}
-          RUN_GENERATED: ${{ github.event_name == 'pull_request' }}
-          RUN_VALIDATE: ${{ needs.detect-changes.outputs.run_validate }}
-          RUN_REFERENCE: ${{ needs.detect-changes.outputs.run_reference }}
-          RUN_SECURITY: ${{ needs.detect-changes.outputs.run_security }}
-          RUN_CONTENT: ${{ needs.detect-changes.outputs.run_content }}
-          RUN_PDF: ${{ needs.detect-changes.outputs.run_pdf }}
-          RESULT_GENERATED: ${{ needs.generated-files.result }}
-          RESULT_VALIDATE: ${{ needs.validate.result }}
-          RESULT_REFERENCE: ${{ needs.reference-lab.result }}
-          RESULT_SECURITY: ${{ needs.security.result }}
-          RESULT_CONTENT: ${{ needs.content.result }}
-          RESULT_PDF: ${{ needs.pdf.result }}
-        run: |
-          set -euo pipefail
-          fail=0
-          check() {
-            local name="$1" applicable="$2" result="$3"
-            if [ "$applicable" != "true" ]; then
-              echo "${name}: skipped (out of scope for this diff)"
-              return 0
-            fi
-            if [ "$result" = "success" ]; then
-              echo "${name}: passed"
-              return 0
-            fi
-            echo "${name}: required but finished with ${result}" >&2
-            fail=1
-          }
-          check "Detect change scope" "true" "$RESULT_SCOPE"
-          check "Generated files" "$RUN_GENERATED" "$RESULT_GENERATED"
-          check "Validate labs" "$RUN_VALIDATE" "$RESULT_VALIDATE"
-          check "Prove duck-cross L0-L6" "$RUN_REFERENCE" "$RESULT_REFERENCE"
-          check "Security scan" "$RUN_SECURITY" "$RESULT_SECURITY"
-          check "Content contracts" "$RUN_CONTENT" "$RESULT_CONTENT"
-          check "Build lab sheets" "$RUN_PDF" "$RESULT_PDF"
-          exit "$fail"
-
-      - name: Write aggregate summary
-        if: always()
-        shell: bash
-        run: |
-          {
-            echo "## CI required"
-            echo ""
-            echo "Use this check name in branch protection: \`CI required\`."
-            echo ""
-            echo "| Job | In scope | Result |"
-            echo "|:---|:---:|:---|"
-            echo "| Generated files | \`${{ github.event_name == 'pull_request' }}\` | \`${{ needs.generated-files.result }}\` |"
-            echo "| Validate labs | \`${{ needs.detect-changes.outputs.run_validate }}\` | \`${{ needs.validate.result }}\` |"
-            echo "| Prove duck-cross L0-L6 | \`${{ needs.detect-changes.outputs.run_reference }}\` | \`${{ needs.reference-lab.result }}\` |"
-            echo "| Security scan | \`${{ needs.detect-changes.outputs.run_security }}\` | \`${{ needs.security.result }}\` |"
-            echo "| Content contracts | \`${{ needs.detect-changes.outputs.run_content }}\` | \`${{ needs.content.result }}\` |"
-            echo "| Build lab sheets | \`${{ needs.detect-changes.outputs.run_pdf }}\` | \`${{ needs.pdf.result }}\` |"
-          } >> "$GITHUB_STEP_SUMMARY"
+          CI_NEEDS: ${{ toJSON(needs) }}
+          EVENT: ${{ github.event_name }}
+        run: python3 scripts/ci_routing.py gate

@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
-"""Sanity-check CI routing fixtures against labs.yml scope logic."""
+"""Sanity-check CI routing fixtures against the production router."""
 
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS))
 
 from ci_routing import (  # noqa: E402
-    compute_pull_request_scope,
-    labs_workflow_permissions_read_only,
-    load_path_filters,
+    FILTERS,
+    JOB_SCOPES,
+    changed_paths,
+    compute_scope,
+    gate_results,
 )
 
 FIXTURE = SCRIPTS / "fixtures" / "ci_routing_matrix.json"
@@ -24,6 +28,9 @@ REQUIRED_KEYS = frozenset(
         "run_content",
         "run_pdf",
         "run_reference",
+        "run_site",
+        "run_cli",
+        "run_compose",
     }
 )
 CONTRACT_PATHS = (
@@ -65,7 +72,7 @@ def check_structure(data: dict) -> int:
     return failures
 
 
-def check_routing_examples(data: dict, filters: dict) -> int:
+def check_routing_examples(data: dict) -> int:
     failures = 0
     routed = 0
     for case in data.get("examples", []):
@@ -74,12 +81,7 @@ def check_routing_examples(data: dict, filters: dict) -> int:
         changed = case.get("changed_files")
         if not changed:
             continue
-        actor = case.get("actor", "contributor")
-        scope = compute_pull_request_scope(
-            actor=actor,
-            changed_files=list(changed),
-            filters=filters,
-        )
+        scope = compute_scope(changed)
         routed += 1
         for key in REQUIRED_KEYS:
             expected = case.get(key)
@@ -120,30 +122,70 @@ def check_tier1_reference_paths(filters: dict) -> int:
     return failures
 
 
-def check_permissions() -> int:
-    if labs_workflow_permissions_read_only():
-        return 0
-    print("labs.yml: expected top-level contents: read permissions", file=sys.stderr)
-    return 1
+def check_gate() -> None:
+    selected = dict.fromkeys(compute_scope([]), "false")
+    selected["run_site"] = "true"
+    needs = {job: {"result": "skipped"} for job in JOB_SCOPES}
+    needs.update({
+        "detect-changes": {"result": "success", "outputs": selected},
+        "generated-files": {"result": "success"},
+        "site": {"result": "success"},
+    })
+    assert gate_results(needs, "pull_request")[1]
+    for result in ("skipped", "failure", "cancelled"):
+        needs["site"]["result"] = result
+        assert not gate_results(needs, "pull_request")[1], result
+    needs["site"]["result"] = "skipped"
+    selected.pop("run_site")
+    assert not gate_results(needs, "pull_request")[1]
+    selected["run_site"] = "false"
+    assert gate_results(needs, "pull_request")[1]
+    needs["detect-changes"]["result"] = "failure"
+    assert not gate_results(needs, "pull_request")[1]
+
+
+def check_changed_paths() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        repo = Path(directory)
+
+        def git(*args: str) -> None:
+            subprocess.run(["git", "-C", directory, *args], check=True, stdout=subprocess.DEVNULL)
+
+        git("init", "--quiet")
+        git("config", "user.name", "CI fixture")
+        git("config", "user.email", "ci@example.com")
+        (repo / "app").mkdir()
+        (repo / "app/page.tsx").write_text("site", encoding="utf-8")
+        (repo / "pnpm-lock.yaml").write_text("lockfile", encoding="utf-8")
+        git("add", ".")
+        git("commit", "--quiet", "-m", "base")
+        git("mv", "app/page.tsx", "old-page.txt")
+        git("rm", "pnpm-lock.yaml")
+        git("commit", "--quiet", "-m", "change")
+        paths = changed_paths("HEAD^1", cwd=repo)
+        assert set(paths) == {"app/page.tsx", "old-page.txt", "pnpm-lock.yaml"}
+        assert compute_scope(paths)["run_site"]
+        try:
+            changed_paths("missing-base", cwd=repo)
+        except subprocess.CalledProcessError:
+            pass
+        else:
+            raise AssertionError("Missing diff base did not fail")
 
 
 def main() -> int:
     data = json.loads(FIXTURE.read_text(encoding="utf-8"))
     failures = check_structure(data)
-    try:
-        filters = load_path_filters()
-    except ValueError as exc:
-        print(exc, file=sys.stderr)
-        return 1
-    failures += check_contract_paths_in_filters(filters)
-    failures += check_tier1_reference_paths(filters)
-    failures += check_routing_examples(data, filters)
-    failures += check_permissions()
+    failures += check_contract_paths_in_filters(FILTERS)
+    failures += check_tier1_reference_paths(FILTERS)
+    failures += check_routing_examples(data)
+    check_gate()
+    check_changed_paths()
     if failures:
         print(f"failed {failures} routing checks")
         return 1
     count = len(data.get("examples", []))
-    print(f"passed {count} routing examples and labs.yml scope invariants")
+    print(f"passed {count} routing examples and merge gate invariants")
     return 0
 
 
