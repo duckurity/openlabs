@@ -1,4 +1,4 @@
-name: site
+name: Publish site to GitHub Pages
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   scope:
-    name: Detect site changes
+    name: Check for site changes
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -32,7 +32,7 @@ jobs:
           fi
 
   build:
-    name: Verify production site
+    name: Prepare Pages artifact
     needs: scope
     if: needs.scope.outputs.run_site == 'true'
     concurrency:
@@ -43,7 +43,7 @@ jobs:
       upload-pages: true
 
   deploy:
-    name: Deploy to Pages
+    name: Deploy site to GitHub Pages
     needs: build
     permissions:
       pages: write

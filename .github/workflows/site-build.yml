@@ -1,4 +1,4 @@
-name: Production site build
+name: Build production site
 
 on:
   workflow_call:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build:
-    name: Build site
+    name: Build Next.js static export
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -43,7 +43,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build
+      - name: Export production site
         env:
           NEXT_PUBLIC_APP_URL: https://openlabs.duckurity.com
         run: pnpm run build

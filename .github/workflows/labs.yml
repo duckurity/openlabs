@@ -1,4 +1,4 @@
-name: labs
+name: OpenLabs CI
 
 on:
   pull_request:
@@ -22,7 +22,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: labs-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: labs-labs-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -30,7 +30,7 @@ permissions:
 
 jobs:
   detect-changes:
-    name: Detect change scope
+    name: Select checks from changed files
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -62,7 +62,7 @@ jobs:
   # Runs on every pull request, whatever its paths. The other jobs regenerate the
   # shared files, so only this one sees them as submitted.
   generated-files:
-    name: Generated files
+    name: Validate generated files
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -199,7 +199,7 @@ jobs:
           if-no-files-found: error
 
   security:
-    name: Security scan
+    name: Scan for security issues and enforce lab scores
     needs: detect-changes
     if: needs.detect-changes.outputs.run_security == 'true'
     runs-on: ubuntu-latest
@@ -240,7 +240,7 @@ jobs:
           exit-code: "0"
 
   content:
-    name: Content contracts
+    name: Validate content and SEO contracts
     needs: detect-changes
     if: needs.detect-changes.outputs.run_content == 'true'
     runs-on: ubuntu-latest
@@ -275,7 +275,7 @@ jobs:
         run: pnpm exec contentbit doctor --strict-seo
 
   pdf:
-    name: Build lab sheets
+    name: Check lab sheet PDF layouts
     needs: detect-changes
     if: needs.detect-changes.outputs.run_pdf == 'true'
     runs-on: ubuntu-latest
@@ -302,7 +302,7 @@ jobs:
         run: python3 scripts/make_lab_pdf.py --all --strict
 
   cli:
-    name: Test CLI compatibility
+    name: Test CLI contracts and lifecycle
     needs: detect-changes
     if: needs.detect-changes.outputs.run_cli == 'true'
     runs-on: ubuntu-latest
@@ -317,7 +317,7 @@ jobs:
       - run: python3 scripts/test_m2.py
 
   site:
-    name: Verify production site
+    name: Verify Pages build
     needs: detect-changes
     if: github.event_name == 'pull_request' && needs.detect-changes.outputs.run_site == 'true'
     uses: ./.github/workflows/site-build.yml

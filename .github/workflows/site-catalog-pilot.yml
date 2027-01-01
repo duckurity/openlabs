@@ -1,4 +1,4 @@
-name: Site catalog pilot
+name: Site catalog compatibility
 
 on:
   pull_request:
@@ -46,7 +46,7 @@ concurrency:
 
 jobs:
   catalog-handoff:
-    name: Verify site catalog handoff
+    name: Verify catalog import and rollback
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
