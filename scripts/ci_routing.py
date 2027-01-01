@@ -156,8 +156,8 @@ FILTERS = {
         "hooks/**",
         "lib/**",
         "public/**",
-        "labs/**/lab.yml",
-        "labs/**/README.md",
+        # The site renders each lab’s validation and score from its source tree.
+        "labs/**",
         "scripts/sync_site_content.py",
         "scripts/prepare_site.py",
         "scripts/site_catalog_input.py",
@@ -183,6 +183,7 @@ FILTERS = {
         "scripts/ci_routing.py",
         ".github/assets/fonts/**",
         "scripts/lab_inventory.py",
+        "scripts/fixtures/lab_creator_github.json",
         "scripts/score_lab.py",
     ),
 }

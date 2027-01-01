@@ -200,6 +200,18 @@
       "run_cli": false
     },
     {
+      "change": "lab service changes can affect the published lab score",
+      "changed_files": ["labs/web/example/app/main.py"],
+      "run_validate": true,
+      "run_security": true,
+      "run_content": false,
+      "run_pdf": false,
+      "run_reference": false,
+      "run_compose": true,
+      "run_site": true,
+      "run_cli": false
+    },
+    {
       "change": "mixed CLI and site changes",
       "changed_files": ["openlabs", "requirements-dev.txt"],
       "run_validate": true,
