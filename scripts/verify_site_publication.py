@@ -57,7 +57,10 @@ def verify_export(out: Path, labs: set[str]) -> list[str]:
 
 def fetch(base: str, path: str, commit: str) -> bytes:
     url = f"{base.rstrip('/')}/{path}?openlabs_build={commit}"
-    request = Request(url, headers={"Cache-Control": "no-cache"})
+    request = Request(url, headers={
+        "Cache-Control": "no-cache",
+        "User-Agent": "OpenLabs-Pages-Smoke/1.0",
+    })
     try:
         with urlopen(request, timeout=5) as response:
             body = response.read()
