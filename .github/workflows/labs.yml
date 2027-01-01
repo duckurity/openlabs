@@ -42,6 +42,7 @@ jobs:
       run_pdf: ${{ steps.scope.outputs.run_pdf }}
       run_cli: ${{ steps.scope.outputs.run_cli }}
       run_site: ${{ steps.scope.outputs.run_site }}
+      run_readiness: ${{ steps.scope.outputs.run_readiness }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -322,6 +323,28 @@ jobs:
     if: github.event_name == 'pull_request' && needs.detect-changes.outputs.run_site == 'true'
     uses: ./.github/workflows/site-build.yml
 
+  lab-readiness:
+    name: Check changed lab images and startup fixture
+    needs: detect-changes
+    if: github.event_name == 'pull_request' && needs.detect-changes.outputs.run_readiness == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Verify startup, health checks, and cleanup with a fixture
+        run: python3 scripts/test_lab_readiness.py --docker
+
+      - name: Validate and build changed lab images
+        run: python3 scripts/lab_readiness.py --base HEAD^1 --build
+
   ci-required:
     name: CI required
     needs:
@@ -334,6 +357,7 @@ jobs:
       - pdf
       - cli
       - site
+      - lab-readiness
     # GitHub counts a skipped required check as passing.
     if: always()
     runs-on: ubuntu-latest

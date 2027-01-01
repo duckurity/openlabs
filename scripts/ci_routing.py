@@ -8,7 +8,7 @@ import os
 import re
 import subprocess
 from functools import lru_cache
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 FILTERS = {
     "labs": (
@@ -196,6 +196,7 @@ JOB_SCOPES = {
     "pdf": "run_pdf",
     "cli": "run_cli",
     "site": "run_site",
+    "lab-readiness": "run_readiness",
 }
 
 
@@ -217,6 +218,15 @@ def path_matches_pattern(path: str, pattern: str) -> bool:
     return path_pattern(pattern).fullmatch(path) is not None
 
 
+def runtime_lab(path: str) -> PurePosixPath | None:
+    parts = PurePosixPath(path).parts
+    if len(parts) < 4 or parts[0] != "labs" or any(part.startswith((".", "_")) for part in parts[1:3]):
+        return None
+    if len(parts) == 4 and (parts[3] == "README.md" or parts[3].endswith(".pdf")):
+        return None
+    return PurePosixPath(*parts[:3])
+
+
 def compute_scope(changed_files: list[str]) -> dict[str, bool]:
     matching = {
         name for name, patterns in FILTERS.items()
@@ -233,6 +243,15 @@ def compute_scope(changed_files: list[str]) -> dict[str, bool]:
         "run_pdf": workflow or "pdf" in matching,
         "run_cli": workflow or "cli" in matching,
         "run_site": workflow or "site" in matching,
+        "run_readiness": workflow or any(
+            runtime_lab(path) is not None
+            or path in {
+                ".github/workflows/lab-inventory.yml",
+                "scripts/lab_readiness.py",
+                "scripts/test_lab_readiness.py",
+            }
+            for path in changed_files
+        ),
     }
 
 
@@ -255,6 +274,7 @@ def gate_results(needs: dict, event: str) -> tuple[list[str], bool]:
     }
     if not pull_request:
         selected_jobs["site"] = "false"
+        selected_jobs["lab-readiness"] = "false"
 
     compose_scope = outputs.get("run_compose")
     passed = compose_scope in {"true", "false"}
