@@ -43,6 +43,7 @@ jobs:
       run_cli: ${{ steps.scope.outputs.run_cli }}
       run_site: ${{ steps.scope.outputs.run_site }}
       run_readiness: ${{ steps.scope.outputs.run_readiness }}
+      run_dependency_review: ${{ steps.scope.outputs.run_dependency_review }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -345,6 +346,26 @@ jobs:
       - name: Validate and build changed lab images
         run: python3 scripts/lab_readiness.py --base HEAD^1 --build
 
+  dependency-review:
+    name: Review added site and CI dependencies
+    needs: detect-changes
+    if: github.event_name == 'pull_request' && needs.detect-changes.outputs.run_dependency_review == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check added dependencies for known vulnerabilities
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          compare="repos/$GITHUB_REPOSITORY/dependency-graph/compare/$BASE_SHA...$HEAD_SHA"
+          gh api --paginate --slurp "$compare" | python3 scripts/review_dependencies.py
+
   ci-required:
     name: CI required
     needs:
@@ -358,6 +379,7 @@ jobs:
       - cli
       - site
       - lab-readiness
+      - dependency-review
     # GitHub counts a skipped required check as passing.
     if: always()
     runs-on: ubuntu-latest

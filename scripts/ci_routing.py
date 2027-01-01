@@ -10,6 +10,8 @@ import subprocess
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
 
+from review_dependencies import in_review_scope
+
 FILTERS = {
     "labs": (
         "labs/**",
@@ -162,6 +164,8 @@ FILTERS = {
         "scripts/prepare_site.py",
         "scripts/site_catalog_input.py",
         "scripts/make_og_images.py",
+        "scripts/verify_site_publication.py",
+        "scripts/test_site_publication.py",
         "scripts/make_shapes.py",
         "package.json",
         "pnpm-lock.yaml",
@@ -197,6 +201,7 @@ JOB_SCOPES = {
     "cli": "run_cli",
     "site": "run_site",
     "lab-readiness": "run_readiness",
+    "dependency-review": "run_dependency_review",
 }
 
 
@@ -243,6 +248,10 @@ def compute_scope(changed_files: list[str]) -> dict[str, bool]:
         "run_pdf": workflow or "pdf" in matching,
         "run_cli": workflow or "cli" in matching,
         "run_site": workflow or "site" in matching,
+        "run_dependency_review": any(
+            in_review_scope(path) or path == "scripts/review_dependencies.py"
+            for path in changed_files
+        ),
         "run_readiness": workflow or any(
             runtime_lab(path) is not None
             or path in {
@@ -275,6 +284,7 @@ def gate_results(needs: dict, event: str) -> tuple[list[str], bool]:
     if not pull_request:
         selected_jobs["site"] = "false"
         selected_jobs["lab-readiness"] = "false"
+        selected_jobs["dependency-review"] = "false"
 
     compose_scope = outputs.get("run_compose")
     passed = compose_scope in {"true", "false"}

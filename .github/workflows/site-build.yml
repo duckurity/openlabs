@@ -48,6 +48,12 @@ jobs:
           NEXT_PUBLIC_APP_URL: https://openlabs.duckurity.com
         run: pnpm run build
 
+      - name: Check publication verification fixtures
+        run: python3 scripts/test_site_publication.py
+
+      - name: Verify exported URLs and assets
+        run: python3 scripts/verify_site_publication.py --export out --commit "$GITHUB_SHA"
+
       - uses: actions/upload-pages-artifact@v5
         if: inputs.upload-pages
         with:
