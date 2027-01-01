@@ -1,82 +1,56 @@
-name: site
+name: Publish site to GitHub Pages
 
 on:
   push:
     branches: [main]
-    paths:
-      - "app/**"
-      - "components/**"
-      - "content/**"
-      - "hooks/**"
-      - "lib/**"
-      - "public/**"
-      - "labs/**/lab.yml"
-      - "labs/**/README.md"
-      - "scripts/sync_site_content.py"
-      - "scripts/prepare_site.py"
-      - "scripts/site_catalog_input.py"
-      - "scripts/make_og_images.py"
-      - "scripts/make_shapes.py"
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - "next.config.ts"
-      - "source.config.ts"
-      - ".github/workflows/site.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
-  build:
-    name: Build site
+  scope:
+    name: Check for site changes
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    outputs:
+      run_site: ${{ steps.scope.outputs.run_site }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      - uses: pnpm/action-setup@v6
-        with:
-          version: 9.15.4
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "22"
-          cache: pnpm
-
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-
-      - name: Install image toolchain
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq librsvg2-bin
-          pip install -r requirements-dev.txt
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Build
+          persist-credentials: false
+      - id: scope
         env:
-          NEXT_PUBLIC_APP_URL: https://openlabs.duckurity.com
-        run: pnpm run build
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ] || ! git cat-file -e "${BEFORE}^{commit}"; then
+            python3 scripts/ci_routing.py scope --full
+          else
+            python3 scripts/ci_routing.py scope --base "$BEFORE"
+          fi
 
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: out
+  build:
+    name: Prepare Pages artifact
+    needs: scope
+    if: needs.scope.outputs.run_site == 'true'
+    concurrency:
+      group: pages-build
+      cancel-in-progress: true
+    uses: ./.github/workflows/site-build.yml
+    with:
+      upload-pages: true
 
   deploy:
-    name: Deploy to Pages
+    name: Deploy site to GitHub Pages
     needs: build
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment:

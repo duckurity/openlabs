@@ -1,4 +1,4 @@
-name: brand
+name: Refresh brand assets and wiki
 
 on:
   push:
@@ -23,6 +23,7 @@ concurrency:
 
 jobs:
   sync:
+    name: Refresh assets and sync wiki
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:

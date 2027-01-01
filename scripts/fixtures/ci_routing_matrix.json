@@ -2,17 +2,19 @@
   "workflow_file": ".github/workflows/labs.yml",
   "required_check": "CI required",
   "full_run_events": ["push", "workflow_dispatch"],
-  "full_run_pull_request_actors": ["dependabot[bot]"],
   "examples": [
     {
       "change": "dependabot: package.json only (root site deps)",
       "actor": "dependabot[bot]",
       "changed_files": ["package.json"],
-      "run_validate": true,
-      "run_security": true,
+      "run_validate": false,
+      "run_security": false,
       "run_content": true,
-      "run_pdf": true,
-      "run_reference": true
+      "run_pdf": false,
+      "run_reference": false,
+      "run_compose": false,
+      "run_site": true,
+      "run_cli": false
     },
     {
       "change": "scripts/validate_issue_forms.py only",
@@ -21,7 +23,10 @@
       "run_security": false,
       "run_content": false,
       "run_pdf": false,
-      "run_reference": false
+      "run_reference": false,
+      "run_compose": false,
+      "run_site": false,
+      "run_cli": false
     },
     {
       "change": "templates/labsheet.cls only",
@@ -30,7 +35,10 @@
       "run_security": false,
       "run_content": false,
       "run_pdf": true,
-      "run_reference": false
+      "run_reference": false,
+      "run_compose": false,
+      "run_site": false,
+      "run_cli": false
     },
     {
       "change": "labs/web/duck-cross/README.md",
@@ -39,7 +47,10 @@
       "run_security": true,
       "run_content": false,
       "run_pdf": true,
-      "run_reference": true
+      "run_reference": true,
+      "run_compose": true,
+      "run_site": true,
+      "run_cli": false
     },
     {
       "change": "content/guide.mdx only",
@@ -48,7 +59,10 @@
       "run_security": false,
       "run_content": true,
       "run_pdf": false,
-      "run_reference": false
+      "run_reference": false,
+      "run_compose": false,
+      "run_site": true,
+      "run_cli": false
     },
     {
       "change": "contracts/lab.schema.json only",
@@ -57,7 +71,10 @@
       "run_security": false,
       "run_content": false,
       "run_pdf": false,
-      "run_reference": false
+      "run_reference": false,
+      "run_compose": false,
+      "run_site": true,
+      "run_cli": true
     },
     {
       "change": "scripts/openlabs_contract.py only",
@@ -66,7 +83,10 @@
       "run_security": true,
       "run_content": true,
       "run_pdf": false,
-      "run_reference": false
+      "run_reference": false,
+      "run_compose": false,
+      "run_site": true,
+      "run_cli": true
     },
     {
       "change": "scripts/test_contract.py only",
@@ -75,7 +95,10 @@
       "run_security": false,
       "run_content": false,
       "run_pdf": false,
-      "run_reference": false
+      "run_reference": false,
+      "run_compose": false,
+      "run_site": false,
+      "run_cli": false
     },
     {
       "change": "openlabs wrapper only",
@@ -84,7 +107,10 @@
       "run_security": false,
       "run_content": false,
       "run_pdf": false,
-      "run_reference": true
+      "run_reference": true,
+      "run_compose": false,
+      "run_site": false,
+      "run_cli": true
     },
     {
       "change": "scripts/openlabs_cli/lab_verify.py only",
@@ -93,7 +119,10 @@
       "run_security": false,
       "run_content": false,
       "run_pdf": false,
-      "run_reference": true
+      "run_reference": true,
+      "run_compose": false,
+      "run_site": false,
+      "run_cli": true
     },
     {
       "change": "scripts/diagnostic_registry.py only",
@@ -102,7 +131,10 @@
       "run_security": false,
       "run_content": false,
       "run_pdf": false,
-      "run_reference": true
+      "run_reference": true,
+      "run_compose": false,
+      "run_site": false,
+      "run_cli": true
     },
     {
       "change": "scripts/test_m2.py only",
@@ -111,7 +143,10 @@
       "run_security": false,
       "run_content": false,
       "run_pdf": false,
-      "run_reference": false
+      "run_reference": false,
+      "run_compose": false,
+      "run_site": false,
+      "run_cli": true
     },
     {
       "change": "scripts/run_m2_tier1_lifecycle.py only",
@@ -120,7 +155,10 @@
       "run_security": false,
       "run_content": false,
       "run_pdf": false,
-      "run_reference": true
+      "run_reference": true,
+      "run_compose": false,
+      "run_site": false,
+      "run_cli": true
     },
     {
       "change": "wiki/Home.md only",
@@ -130,7 +168,60 @@
       "run_content": false,
       "run_pdf": false,
       "run_reference": false,
-      "note": "pull_request runs labs workflow; path filter skips expensive jobs"
+      "note": "pull_request runs labs workflow; path filter skips expensive jobs",
+      "run_compose": false,
+      "run_site": false,
+      "run_cli": false
+    },
+    {
+      "change": "maintainer: package.json only",
+      "actor": "maintainer",
+      "changed_files": ["package.json"],
+      "run_validate": false,
+      "run_security": false,
+      "run_content": true,
+      "run_pdf": false,
+      "run_reference": false,
+      "run_compose": false,
+      "run_site": true,
+      "run_cli": false
+    },
+    {
+      "change": "site config on a fork PR",
+      "actor": "fork contributor",
+      "changed_files": ["tsconfig.json"],
+      "run_validate": false,
+      "run_security": false,
+      "run_content": false,
+      "run_pdf": false,
+      "run_reference": false,
+      "run_compose": false,
+      "run_site": true,
+      "run_cli": false
+    },
+    {
+      "change": "lab service changes can affect the published lab score",
+      "changed_files": ["labs/web/example/app/main.py"],
+      "run_validate": true,
+      "run_security": true,
+      "run_content": false,
+      "run_pdf": false,
+      "run_reference": false,
+      "run_compose": true,
+      "run_site": true,
+      "run_cli": false
+    },
+    {
+      "change": "mixed CLI and site changes",
+      "changed_files": ["openlabs", "requirements-dev.txt"],
+      "run_validate": true,
+      "run_security": false,
+      "run_content": false,
+      "run_pdf": false,
+      "run_reference": true,
+      "run_compose": false,
+      "run_site": true,
+      "run_cli": true
     }
   ]
 }

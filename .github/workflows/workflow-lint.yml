@@ -1,5 +1,5 @@
 # Lint GitHub Actions workflows and related CI fixtures on pull requests.
-name: workflow-lint
+name: Check workflow and intake configuration
 
 on:
   pull_request:
