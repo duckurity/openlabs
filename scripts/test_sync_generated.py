@@ -222,12 +222,12 @@ def test_labs_workflow_requires_the_generated_files_job() -> None:
     required = workflow_job(text, "ci-required")
     # GitHub counts a skipped required check as passing, so this job never skips.
     assert "\n    if: always()\n" in required
-    assert 'check "Detect change scope" "true" "$RESULT_SCOPE"' in required
+    assert "      - detect-changes\n" in required
+    assert "run: python3 scripts/ci_routing.py gate" in required
     assert "continue-on-error" not in job
     assert "      - generated-files\n" in required
-    assert "RUN_GENERATED: ${{ github.event_name == 'pull_request' }}" in required
-    assert "RESULT_GENERATED: ${{ needs.generated-files.result }}" in required
-    assert 'check "Generated files" "$RUN_GENERATED" "$RESULT_GENERATED"' in required
+    assert "CI_NEEDS: ${{ toJSON(needs) }}" in required
+    assert "EVENT: ${{ github.event_name }}" in required
 
 
 def test_labs_workflow_regenerates_before_validating() -> None:

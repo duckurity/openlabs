@@ -140,6 +140,9 @@ def check_gate() -> None:
     assert not gate_results(needs, "pull_request")[1]
     selected["run_site"] = "false"
     assert gate_results(needs, "pull_request")[1]
+    needs["generated-files"]["result"] = "skipped"
+    assert not gate_results(needs, "pull_request")[1]
+    needs["generated-files"]["result"] = "success"
     needs["detect-changes"]["result"] = "failure"
     assert not gate_results(needs, "pull_request")[1]
 
