@@ -9,6 +9,12 @@
       "blocker": "",
       "follow_up_title": ""
     },
+    "labs/crypto/sealdesk": {
+      "action": "maintain",
+      "owner": "maintainers",
+      "blocker": "",
+      "follow_up_title": ""
+    },
     "labs/network/dns-ecs-bypass": {
       "action": "maintain",
       "owner": "maintainers",
