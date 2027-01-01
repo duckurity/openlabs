@@ -74,4 +74,7 @@ jobs:
       - name: Check the homepage, lab page, sitemap, and asset
         env:
           PAGE_URL: ${{ needs.deploy.outputs.page_url }}
-        run: python3 scripts/verify_site_publication.py --live "$PAGE_URL" --commit "$GITHUB_SHA"
+        run: |
+          # Pages can return an HTTP URL for the custom domain.
+          python3 scripts/verify_site_publication.py \
+            --live "${PAGE_URL/#http:/https:}" --commit "$GITHUB_SHA"

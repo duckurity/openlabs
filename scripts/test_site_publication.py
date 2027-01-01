@@ -16,6 +16,12 @@ from verify_site_publication import BUILD_MARKER, verify_export, verify_live
 
 
 class FixtureHandler(SimpleHTTPRequestHandler):
+    def do_GET(self) -> None:
+        if self.headers.get("User-Agent") != "OpenLabs-Pages-Smoke/1.0":
+            self.send_error(403, "Expected the OpenLabs smoke check user agent")
+            return
+        super().do_GET()
+
     def log_message(self, *_args: object) -> None:
         pass
 
