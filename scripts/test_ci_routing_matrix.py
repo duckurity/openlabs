@@ -147,6 +147,10 @@ def check_gate() -> None:
     assert not gate_results(needs, "pull_request")[1]
     needs["lab-readiness"]["result"] = "success"
     assert gate_results(needs, "pull_request")[1]
+    selected["run_dependency_review"] = "true"
+    assert not gate_results(needs, "pull_request")[1]
+    needs["dependency-review"]["result"] = "success"
+    assert gate_results(needs, "pull_request")[1]
     needs["detect-changes"]["result"] = "failure"
     assert not gate_results(needs, "pull_request")[1]
 
